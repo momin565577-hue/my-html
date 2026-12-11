@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্যাকরণ বিষয়ক গ্রন্থ ও ব্যাকরণের আলোচ্য বিষয় MCQ & যাচাই পরীক্ষা</title>
+    <style>
+        body {
+            font-family: 'SolaimanLipi', 'Noto Sans Bengali', Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 12px;
+            padding-top: 56px;
+        }
+        /* নিচে স্ক্রল করলে সরে যাবে, উপরে উঠলেই ভেসে উঠবে */
+        .floating-top-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            padding: 4px 12px 0 12px;
+            box-sizing: border-box;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .floating-top-wrapper.hide-top {
+            transform: translateY(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .header-bar {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .header-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .nav-btn {
+            background: #ffffff;
+            color: #1e3a8a;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.15s;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .nav-btn:hover {
+            background: #e0e7ff;
+            transform: translateY(-1px);
+        }
+        .nav-btn.count-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .nav-btn.count-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        .nav-btn.exam-btn {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+        .nav-btn.exam-btn:hover {
+            background: #fbbf24;
+        }
+        .nav-btn.active-btn {
+            outline: 2px solid #93c5fd;
+        }
+        .exam-showing-badge {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .top-exam-pill {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        /* পরীক্ষা চলাকালীন সর্বদা ভিজিবল স্ট্যাকড বাটন: উপরে প্রশ্ন সংখ্যা, নিচে সময় */
+        .floating-exam-hud {
+            position: fixed;
+            top: 46px;
+            right: 14px;
+            z-index: 1005;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            background: #0f172a;
+            border: 1.5px solid #ffffff;
+            border-radius: 10px;
+            padding: 5px 9px;
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28);
+            user-select: none;
+        }
+        .hud-q-count-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11.5px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            font-family: inherit;
+            cursor: default;
+        }
+        .hud-timer-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-size: 12.5px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            font-family: inherit;
+            cursor: default;
+        }
+        .mcq-container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .mcq-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 12px 14px;
+            margin-bottom: 13px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.035);
+            transition: box-shadow 0.2s;
+        }
+        .mcq-card:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.07);
+        }
+        .q-header {
+            margin-bottom: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .q-title {
+            font-size: 15.5px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0;
+            line-height: 1.45;
+        }
+        .status-badge {
+            font-size: 11.5px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .status-correct {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+        .status-wrong {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .status-skipped {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        .option {
+            padding: 6px 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .option.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #14532d;
+            font-weight: bold;
+        }
+        .option.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+            font-weight: bold;
+        }
+        .option.clickable {
+            cursor: pointer;
+            user-select: none;
+        }
+        .option.clickable:hover {
+            background: #eef2ff;
+            border-color: #6366f1;
+        }
+        .option.selected {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1e3a8a;
+            font-weight: bold;
+        }
+        .red-tick {
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .wrong-cross {
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 15px;
+            line-height: 1;
+        }
+        .radio-circle {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #94a3b8;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .option.selected .radio-circle {
+            border-color: #2563eb;
+            background: radial-gradient(#2563eb 45%, transparent 50%);
+        }
+        .explanation {
+            background: #eff6ff;
+            border-left: 3.5px solid #3b82f6;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #1e293b;
+            border-radius: 0 5px 5px 0;
+            line-height: 1.5;
+        }
+        .explanation strong {
+            color: #1d4ed8;
+        }
+
+        /* যাচাইমূলক পরীক্ষা প্যানেল */
+        .exam-info-banner {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #1e3a8a;
+            border-radius: 7px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+        }
+        .exam-meta {
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .exam-meta strong {
+            color: #1e3a8a;
+        }
+        .timer-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* কম্প্যাক্ট ও দৃষ্টিনন্দন ফলাফল কার্ড */
+        .result-summary-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1.5px solid #1e3a8a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 10px rgba(30, 58, 138, 0.1);
+        }
+        .result-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .result-summary-card h2 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: 16px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .result-accuracy-pill {
+            background: #eef2ff;
+            color: #1e3a8a;
+            border: 1px solid #c7d2fe;
+            font-size: 12.5px;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+        .res-stat {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 7px 8px;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .res-stat .label {
+            font-size: 11.5px;
+            color: #64748b;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .res-stat .val {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .res-stat.score-box {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .res-stat.score-box .val {
+            color: #1d4ed8;
+            font-size: 16px;
+        }
+        .res-stat.ok-box {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .res-stat.ok-box .val {
+            color: #15803d;
+        }
+        .res-stat.neg-box {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .res-stat.neg-box .val {
+            color: #dc2626;
+        }
+        .res-stat.skip-box {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        .res-stat.skip-box .val {
+            color: #b45309;
+        }
+        .result-progress-track {
+            margin-top: 9px;
+            height: 6px;
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+        }
+        .prog-correct {
+            background: #16a34a;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        .prog-wrong {
+            background: #ef4444;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        .prog-skip {
+            background: #f59e0b;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        @media (max-width: 560px) {
+            .result-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .exam-footer-actions {
+            text-align: center;
+            margin: 24px 0 36px 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .submit-exam-btn {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 32px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            font-family: inherit;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .submit-exam-btn:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+        .retake-exam-btn {
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .retake-exam-btn:hover {
+            background: #1e40af;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+                padding-top: 72px;
+            }
+            .header-bar {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .nav-btn {
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            .floating-exam-hud {
+                top: 64px;
+                right: 12px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- পরীক্ষা চলাকালীন সর্বদা ভিজিবল: ঠিক উপরে প্রশ্ন সংখ্যা ও নিচে সময় -->
+<div class="floating-exam-hud hidden" id="floatingExamHud">
+    <span class="hud-q-count-btn" id="hudQuestionCount">প্রশ্ন: ২০</span>
+    <span class="hud-timer-btn" id="hudTimerText">⏱️ ০৭:০০</span>
+</div>
+
+<div class="floating-top-wrapper" id="topBar">
+    <div class="header-bar">
+        <div class="header-left">
+            <button type="button" class="nav-btn active-btn" id="homeNavBtn" style="margin-left: 22px;" onclick="showHomeView()" title="হোমে যান">  Home</button>
+            <button type="button" class="nav-btn count-btn" id="compactCountBtn" onclick="scrollToTopSmooth()" title="প্রশ্ন সংখ্যা">৭১</button>
+            <button type="button" class="nav-btn exam-btn" id="examNavBtn" onclick="startExamView()" title="যাচাইমূলক পরীক্ষা দিন">যাচাই</button>
+        </div>
+        <div class="header-right">
+            <span class="exam-showing-badge hidden" id="examShowingBadge">প্রশ্ন: ২০</span>
+            <span class="top-exam-pill hidden" id="headerTimerPill">⏱️ ০৭:০০</span>
+        </div>
+    </div>
+</div>
+
+<!-- হোম ভিউ: প্রশ্ন ও সমাধান -->
+<div class="mcq-container" id="homeView">
+
+    <!-- 1 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১. পাণিনি কে ছিলেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ভাষাবিদ</div>
+            <div class="option">খ) ঋগ্বেদবিদ</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) বৈয়াকরণিক</div>
+            <div class="option">ঘ) ঔপন্যাসিক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> পাণিনি ছিলেন প্রাচীন ভারতের একজন প্রখ্যাত সংস্কৃত বৈয়াকরণিক বা ব্যাকরণবিদ। তাঁর রচিত 'অষ্টাধ্যায়ী' সংস্কৃত ব্যাকরণের অন্যতম প্রধান ভিত্তিগ্রন্থ। সুতরাং সঠিক উত্তর বৈয়াকরণিক।</div>
+    </div>
+    <!-- 2 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২. রাজা রামমোহন রচিত বাংলা ব্যাকরণের নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) মাগধীয় ব্যাকরণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) গৌড়ীয় ব্যাকরণ</div>
+            <div class="option">গ) মাতৃভাষা ব্যাকরণ</div>
+            <div class="option">ঘ) ভাষা ও ব্যাকরণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রাজা রামমোহন রায় ১৮৩৩ সালে 'গৌড়ীয় ব্যাকরণ' নামে বাংলা ভাষায় প্রথম পূর্ণাঙ্গ ব্যাকরণ গ্রন্থ রচনা ও প্রকাশ করেন। সুতরাং সঠিক উত্তর গৌড়ীয় ব্যাকরণ।</div>
+    </div>
+    <!-- 3 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩. কে সর্বপ্রথম বাংলা টাইপ সহযোগে বাংলা ব্যাকরণ মুদ্রণ করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) স্যার উইলিয়াম জোনস</div>
+            <div class="option">খ) স্যার উইলিয়াম কেরি</div>
+            <div class="option">গ) রাজীব লোচন মুখোপাধ্যায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ব্রাসি হ্যালহেড</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ১৭৭৮ সালে ন্যাথানিয়েল ব্রাসি হ্যালহেড 'A Grammar of the Bengali Language' গ্রন্থটি রচনা করেন, যা সর্বপ্রথম বাংলা টাইপ সহযোগে হুগলি থেকে মুদ্রিত হয়। সুতরাং সঠিক উত্তর ব্রাসি হ্যালহেড।</div>
+    </div>
+    <!-- 4 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪. বাংলা ব্যাকরণের মৌলিক অংশ কোনগুলো?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কাল, পুরুষ, পদ প্রকরণ</div>
+            <div class="option">খ) সমাস, প্রত্যয়, সন্ধি</div>
+            <div class="option">গ) সারাংশ, ভাব-সম্প্রসারণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ধ্বনিতত্ত্ব, রূপতত্ত্ব ও বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ব্যাকরণের প্রধান ও মৌলিক অংশ চারটি: ধ্বনিতত্ত্ব, রূপতত্ত্ব (শব্দতত্ত্ব), বাক্যতত্ত্ব এবং অর্থতত্ত্ব। প্রদত্ত বিকল্পগুলোর মধ্যে ধ্বনিতত্ত্ব, রূপতত্ত্ব ও বাক্যতত্ত্ব সঠিক। সুতরাং সঠিক উত্তর ধ্বনিতত্ত্ব, রূপতত্ত্ব ও বাক্যতত্ত্ব।</div>
+    </div>
+    <!-- 5 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫. বাংলা ব্যাকরণের বয়স কত?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ৬০০ বছর</div>
+            <div class="option">খ) ১৫০ বছর</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ২৫০ বছরের বেশি</div>
+            <div class="option">ঘ) ৩০০ বছরের বেশি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ১৭৪৩ সালে পর্তুগিজ ভাষায় মনোএল দ্য আসসুম্পসাঁও প্রথম বাংলা ব্যাকরণ রচনা করেন। বর্তমান ২০২৬ সাল অনুযায়ী এর বয়স ২৮৩ বছর, অর্থাৎ ২৫০ বছরের বেশি। সুতরাং সঠিক উত্তর ২৫০ বছরের বেশি।</div>
+    </div>
+    <!-- 6 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬. ব্যাকরণ শব্দের সঠিক অর্থ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশেষভাবে বিভাজন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বিশেষভাবে বিশ্লেষণ</div>
+            <div class="option">গ) বিশেষভাবে সংযোজন</div>
+            <div class="option">ঘ) বিশেষভাবে বিয়োজন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ব্যুৎপত্তিগতভাবে 'ব্যাকরণ' শব্দটিকে ভাঙলে পাওয়া যায় (বি + আ + কৃ + অন), যার আভিধানিক বা ব্যুৎপত্তিগত অর্থ হলো বিশেষভাবে বিশ্লেষণ করা। সুতরাং সঠিক উত্তর বিশেষভাবে বিশ্লেষণ।</div>
+    </div>
+    <!-- 7 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭. বাংলা ভাষায় রচিত প্রথম ব্যাকরণ গ্রন্থের রচয়িতা-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">খ) মনোএল দ্য আসসুম্পসাঁও</div>
+            <div class="option">গ) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) রামমোহন রায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সর্বপ্রথম বাংলা ব্যাকরণ রচনা করেন মনোএল দ্য আসসুম্পসাঁও (পর্তুগিজ ভাষায়, ১৭৪৩), তবে প্রদত্ত উত্তরপত্রে বাংলায় রচিত প্রথম ব্যাকরণ গ্রন্থের রচয়িতা হিসেবে রামমোহন রায় ('গৌড়ীয় ব্যাকরণ', ১৮৩৩)-কে চিহ্নিত করা হয়েছে। সুতরাং প্রদত্ত সঠিক উত্তর রামমোহন রায়।</div>
+    </div>
+    <!-- 8 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮. কোনটি বাংলা ব্যাকরণের শাখা নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) রূপতত্ত্ব</div>
+            <div class="option">খ) ধ্বনিতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ভাষাতত্ত্ব</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ধ্বনিতত্ত্ব, রূপতত্ত্ব ও বাক্যতত্ত্ব ব্যাকরণের প্রধান অংশ বা শাখা; কিন্তু ভাষাতত্ত্ব স্বতন্ত্র একটি শাস্ত্র বা বিষয়, ব্যাকরণের শাখা নয়। সুতরাং সঠিক উত্তর ভাষাতত্ত্ব।</div>
+    </div>
+    <!-- 9 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯. 'ব্যাকরণ' কোন ভাষার শব্দ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাংলা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সংস্কৃত</div>
+            <div class="option">গ) পর্তুগিজ</div>
+            <div class="option">ঘ) হিন্দি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'ব্যাকরণ' শব্দটি মূলত সংস্কৃত ভাষা থেকে বাংলায় আগত একটি তৎসম শব্দ। সুতরাং সঠিক উত্তর সংস্কৃত।</div>
+    </div>
+    <!-- 10 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০. কোন প্রখ্যাত ইংরেজ পণ্ডিত ইংরেজিতে বাংলা ভাষার ব্যাকরণ রচনা করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) পি আচার্য</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ব্রাসি হ্যালহেড</div>
+            <div class="option">গ) পি জে হার্টজ</div>
+            <div class="option">ঘ) ডব্লিউ গ্রেস</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ইংরেজ পণ্ডিত ন্যাথানিয়েল ব্রাসি হ্যালহেড ১৭৭৮ সালে ইংরেজিতে 'A Grammar of the Bengali Language' নামে বাংলা ভাষার ব্যাকরণ রচনা করেন। সুতরাং সঠিক উত্তর ব্রাসি হ্যালহেড।</div>
+    </div>
+    <!-- 11 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১. বাগধারা ব্যাকরণের কোন অংশে আলোচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ভাষাতত্ত্বে</div>
+            <div class="option">খ) রূপতত্ত্বে</div>
+            <div class="option">গ) ধ্বনিতত্ত্বে</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) বাক্যতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আধুনিক ব্যাকরণে বাগধারা মূলত অর্থতত্ত্বের বিষয় হলেও প্রচলিত ও পুরনো নিয়ম অনুযায়ী অনেক ক্ষেত্রে এটিকে বাক্যতত্ত্বের অন্তর্ভুক্ত ধরা হয়; অপশনে অর্থতত্ত্ব না থাকায় সঠিক উত্তর বাক্যতত্ত্বে।</div>
+    </div>
+    <!-- 12 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১২. ব্যাকরণ-এর মূল ভিত্তি কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ভাষা</div>
+            <div class="option">গ) শব্দ</div>
+            <div class="option">ঘ) বাক্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ব্যাকরণ সর্বদা ভাষার অভ্যন্তরীণ নিয়ম ও শৃঙ্খলা বিশ্লেষণ করে। ভাষা ছাড়া ব্যাকরণের অস্তিত্ব নেই, তাই ব্যাকরণের মূল ভিত্তি হলো ভাষা। সুতরাং সঠিক উত্তর ভাষা।</div>
+    </div>
+    <!-- 13 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৩. বাংলা ব্যাকরণ প্রথম রচনা করেন-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) এন.বি. হ্যালহেড</div>
+            <div class="option">খ) উইলিয়াম কেরি</div>
+            <div class="option">গ) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option">ঘ) ড. সুনীতিকুমার চট্টোপাধ্যায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রদত্ত বিকল্পগুলোর মধ্যে এন.বি. হ্যালহেড (ন্যাথানিয়েল ব্রাসি হ্যালহেড, ১৭৭৮) প্রথম বাংলা ব্যাকরণ রচনা করেন। (যদিও সামগ্রিকভাবে প্রথম রচয়িতা মনোএল দ্য আসসুম্পসাঁও)। সুতরাং সঠিক উত্তর এন.বি. হ্যালহেড।</div>
+    </div>
+    <!-- 14 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৪. কোনটি প্রাচীন বাংলা ব্যাকরণ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাংলা ব্যাকরণ</div>
+            <div class="option">খ) সরল ভাষা ও ব্যাকরণ রচনা</div>
+            <div class="option">গ) মাতৃভাষা ও রচনা সওগাত</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) A Grammar of the Bengali Language</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ১৭৭৮ সালে প্রকাশিত ন্যাথানিয়েল ব্রাসি হ্যালহেডের 'A Grammar of the Bengali Language' বাংলা ব্যাকরণের ইতিহাসে একটি প্রাচীন ও গুরুত্বপূর্ণ ব্যাকরণ গ্রন্থ। সুতরাং সঠিক উত্তর A Grammar of the Bengali Language।</div>
+    </div>
+    <!-- 15 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৫. পর্তুগিজ ভাষায় রচিত প্রথম বাংলা ব্যাকরণ 'Vocabulario em idioma Bengalla, e portuguez dividido em duas partes' কে রচনা করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) মনোএল দ্য আসসুম্পসাঁও</div>
+            <div class="option">খ) নাথানিয়েল ব্রাসি হ্যালহেড</div>
+            <div class="option">গ) আব্রাহাম নোয়াম চমস্কি</div>
+            <div class="option">ঘ) রাজা রামমোহন রায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> পর্তুগিজ মিশনারি মনোএল দ্য আসসুম্পসাঁও ১৭৪৩ সালে পর্তুগিজ ভাষায় এই বাংলা ব্যাকরণ ও শব্দকোষ গ্রন্থটি রচনা করেন। সুতরাং সঠিক উত্তর মনোএল দ্য আসসুম্পসাঁও।</div>
+    </div>
+    <!-- 16 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৬. কোন বাঙালি বাংলা ব্যাকরণ ইংরেজিতে রচনা করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) নকুলেশ্বর বিদ্যাভূষণ</div>
+            <div class="option">খ) হরনাথ ঘোষ</div>
+            <div class="option">গ) নাথানিয়েল ব্র্যাসি হালহেদ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) রাজা রামমোহন রায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রথম বাঙালি হিসেবে রাজা রামমোহন রায় ইংরেজিতে 'Bengali Grammar in the English Language' (১৮২৬) রচনা করেন, যা পরে ১৮৩৩ সালে 'গৌড়ীয় ব্যাকরণ' নামে বাংলায় প্রকাশিত হয়। সুতরাং সঠিক উত্তর রাজা রামমোহন রায়।</div>
+    </div>
+    <!-- 17 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৭. ড. মুহম্মদ এনামুল হক রচিত ব্যাকরণের নাম-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ব্যাকরণ মঞ্জুরি</div>
+            <div class="option">খ) আধুনিক বাংলা ব্যাকরণ</div>
+            <div class="option">গ) ভাষা প্রকাশ বাংলা ব্যাকরণ</div>
+            <div class="option">ঘ) সবুজ বাংলা ব্যাকরণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ড. মুহম্মদ এনামুল হক ও মুহাম্মদ আব্দুল হাই যৌথভাবে 'ব্যাকরণ মঞ্জুরি' নামে ব্যাকরণ গ্রন্থটি রচনা করেন। সুতরাং সঠিক উত্তর ব্যাকরণ মঞ্জুরি।</div>
+    </div>
+    <!-- 18 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৮. ণ-ত্ব ও ষ-ত্ব বিধান ব্যাকরণের কোন অংশে আলোচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ধ্বনিতত্ত্বে</div>
+            <div class="option">খ) শব্দতত্ত্বে</div>
+            <div class="option">গ) বাক্যতত্ত্বে</div>
+            <div class="option">ঘ) রূপতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ণ-ত্ব ও ষ-ত্ব বিধান মূলত ধ্বনি ও বানানের শুদ্ধ ব্যবহারের সাথে সম্পর্কিত, তাই এগুলো ব্যাকরণের ধ্বনিতত্ত্ব অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর ধ্বনিতত্ত্বে।</div>
+    </div>
+    <!-- 19 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৯. মনোএল দ্য আসসুম্পসাঁও ঢাকার ভাওয়ালে থাকাকালীন প্রথম বাংলা ব্যাকরণ রচনা করেন কবে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ১৭৩০ সালে</div>
+            <div class="option">খ) ১৭৩২ সালে</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ১৭৩৪ সালে</div>
+            <div class="option">ঘ) ১৭৫৬ সালে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> পাদ্রি মনোএল দ্য আসসুম্পসাঁও ১৭৩৪ সালে ঢাকার ভাওয়ালে অবস্থানকালে প্রথম বাংলা ব্যাকরণ রচনা করেন এবং পরে ১৭৪৩ সালে লিসবন থেকে তা প্রকাশিত হয়। সুতরাং সঠিক উত্তর ১৭৩৪ সালে।</div>
+    </div>
+    <!-- 20 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২০. 'লিঙ্গ', 'কারক', 'সমাস', 'ধাতু' ইত্যাদি ব্যাকরণের কোন অংশে আলোচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্য গঠনে</div>
+            <div class="option">খ) বাক্যতত্ত্বে</div>
+            <div class="option">গ) ধ্বনিতত্ত্বে</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) রূপতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দ গঠন ও শব্দের রূপগত বৈশিষ্ট্য যেমন লিঙ্গ, কারক, সমাস এবং ধাতু ব্যাকরণের রূপতত্ত্ব (বা শব্দতত্ত্ব) অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্বে।</div>
+    </div>
+    <!-- 21 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২১. ব্যাকরণের উচ্চতর পর্যায়ে আলোচিত হয় কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যতত্ত্ব</div>
+            <div class="option">খ) ধ্বনিতত্ত্ব</div>
+            <div class="option">গ) শব্দতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) অর্থতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দ ও বাক্যের অর্থগত দিক বিশ্লেষণ করা ব্যাকরণের উচ্চতর পর্যায়ের কাজ, যা অর্থতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর অর্থতত্ত্ব।</div>
+    </div>
+    <!-- 22 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২২. রাজা রামমোহন রায় রচিত 'গৌড়ীয় ব্যাকরণ' কত সালে বাংলায় অনূদিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ১৮৩২ সালে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ১৮৩৩ সালে</div>
+            <div class="option">গ) ১৮৩৬ সালে</div>
+            <div class="option">ঘ) ১৮৩৮ সালে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রাজা রামমোহন রায় ইংরেজিতে রচিত ব্যাকরণ গ্রন্থটি ১৮৩৩ সালে 'গৌড়ীয় ব্যাকরণ' নামে বাংলায় অনুবাদ ও প্রকাশ করেন। সুতরাং সঠিক উত্তর ১৮৩৩ সালে।</div>
+    </div>
+    <!-- 23 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৩. বাক্যের বিভিন্ন উপাদান সংযোজন ব্যাকরণের কোন অংশে আলোচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) শব্দতত্ত্বে</div>
+            <div class="option">খ) রূপতত্ত্বে</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) বাক্যতত্ত্বে</div>
+            <div class="option">ঘ) ধ্বনিতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের বিভিন্ন উপাদানের সংযোজন, বিন্যাস ও গঠনপ্রণালী ব্যাকরণের বাক্যতত্ত্ব অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর বাক্যতত্ত্বে।</div>
+    </div>
+    <!-- 24 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৪. 'ভাষা প্রকাশ বাঙ্গালা ব্যাকরণ' কে রচনা করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">গ) মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option">ঘ) সুকুমার সেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রখ্যাত ভাষাবিজ্ঞানী ড. সুনীতিকুমার চট্টোপাধ্যায় 'ভাষা প্রকাশ বাঙ্গালা ব্যাকরণ' গ্রন্থটি রচনা করেন। সুতরাং সঠিক উত্তর সুনীতিকুমার চট্টোপাধ্যায়।</div>
+    </div>
+    <!-- 25 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৫. বাংলা ভাষায় ব্যাকরণ কে লিখেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">খ) ডেভিড হেয়ার</div>
+            <div class="option">গ) মদনমোহন তর্কালঙ্কার</div>
+            <div class="option">ঘ) উইলিয়াম কেরি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ঈশ্বরচন্দ্র বিদ্যাসাগর বাংলা ভাষায় 'ব্যাকরণ কৌমুদী' নামে একটি প্রসিদ্ধ ব্যাকরণ গ্রন্থ রচনা করেন। সুতরাং সঠিক উত্তর ঈশ্বরচন্দ্র বিদ্যাসাগর।</div>
+    </div>
+    <!-- 26 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৬. ব্যাকরণের কাজ কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ভাল বক্তা তৈরি করা</div>
+            <div class="option">খ) পণ্ডিতব্যক্তি তৈরি করা</div>
+            <div class="option">গ) শুদ্ধ লিখন শেখানো</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ভাষার অভ্যন্তরীণ শৃঙ্খলা আবিষ্কার করা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ব্যাকরণের মূল কাজ হলো কোনো ভাষার অভ্যন্তরীণ নিয়ম ও শৃঙ্খলা খুঁজে বের করে তা বিশ্লেষণ ও নিয়মবদ্ধ করা। সুতরাং সঠিক উত্তর ভাষার অভ্যন্তরীণ শৃঙ্খলা আবিষ্কার করা।</div>
+    </div>
+    <!-- 27 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৭. উইলিয়াম কেরি রচিত A Grammar of the Bengali Language গ্রন্থটি কত সালে প্রকাশিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ১৮০০ সালে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ১৮০১ সালে</div>
+            <div class="option">গ) ১৮০২ সালে</div>
+            <div class="option">ঘ) ১৮০৩ সালে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> উইলিয়াম কেরি রচিত 'A Grammar of the Bengali Language' গ্রন্থটি ১৮০১ সালে শ্রীরামপুর থেকে প্রকাশিত হয়। সুতরাং সঠিক উত্তর ১৮০১ সালে।</div>
+    </div>
+    <!-- 28 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৮. ক্রিয়ার কাল ব্যাকরণের কোন অংশে আলোচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রূপতত্ত্বে</div>
+            <div class="option">খ) ধ্বনিতত্ত্বে</div>
+            <div class="option">গ) বাক্যতত্ত্বে</div>
+            <div class="option">ঘ) ভাষাতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ক্রিয়ামূল, ক্রিয়ার কাল ও পুরুষ ক্রিয়াপদের রূপগত বিষয়ের সাথে যুক্ত হওয়ায় এগুলো রূপতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্বে।</div>
+    </div>
+    <!-- 29 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৯. কারক ও সমাস ব্যাকরণের কোন অংশে আলোচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রূপতত্ত্বে</div>
+            <div class="option">খ) বাক্যতত্ত্বে</div>
+            <div class="option">গ) ভাষাতত্ত্বে</div>
+            <div class="option">ঘ) ধ্বনিতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দ গঠন ও পদের রূপগত সম্পর্কের আলোচনার অংশ হিসেবে কারক ও সমাস রূপতত্ত্ব বা শব্দতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্বে।</div>
+    </div>
+    <!-- 30 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩০. "যে শাস্ত্র জানিলে বাঙ্গালা ভাষা শুদ্ধরূপে লিখিতে, পড়িতে ও বলিতে পারা যায়, তাহার নাম বাঙ্গালা ব্যাকরণ।" এ সংজ্ঞাটি কার?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড. সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option">গ) ড. এনামুল হক</div>
+            <div class="option">ঘ) ড. সুকুমার সেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাঙ্গালা ব্যাকরণের এই বহুল পরিচিত সংজ্ঞাটি দিয়েছেন ভাষাবিজ্ঞানী ড. মুহম্মদ শহীদুল্লাহ। সুতরাং সঠিক উত্তর ড. মুহম্মদ শহীদুল্লাহ।</div>
+    </div>
+    <!-- 31 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩১. 'ব্যাকরণ' শব্দের বুৎপত্তি কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) বি + আ + √কৃ + অন</div>
+            <div class="option">খ) ব্য + আ + কৃ + অন</div>
+            <div class="option">গ) বৃ + কৃ + অন</div>
+            <div class="option">ঘ) ব্যা + ক + রন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'ব্যাকরণ' শব্দটির সঠিক ব্যুৎপত্তি বা প্রকৃতি-প্রত্যয় হলো: বি + আ + √কৃ + অন। সুতরাং সঠিক উত্তর বি + আ + √কৃ + অন।</div>
+    </div>
+    <!-- 32 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩২. প্রকৃতি ও প্রত্যয় ব্যাকরণের কোন অংশের আলোচ্য বিষয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনিতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) রূপতত্ত্ব</div>
+            <div class="option">গ) অর্থতত্ত্ব</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রকৃতি ও প্রত্যয় মূলত শব্দ গঠনের উপায়, তাই এগুলো ব্যাকরণের রূপতত্ত্ব (বা শব্দতত্ত্ব) অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 33 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৩. "ধাতুরূপ" ব্যাকরণের কোন অংশের আলোচ্য বিষয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনিতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) রূপতত্ত্ব</div>
+            <div class="option">গ) অর্থতত্ত্ব</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ধাতু ও ধাতুরূপ ক্রিয়াপদ গঠনের মূল ভিত্তি হওয়ায় এটি ব্যাকরণের রূপতত্ত্ব অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 34 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৪. ব্যাকরণের প্রধান কাজ হচ্ছে ---</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ভাষার নিয়ম প্রতিষ্ঠা</div>
+            <div class="option">খ) ভাষার শৃঙ্খলা</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ভাষার বিশ্লেষণ</div>
+            <div class="option">ঘ) ভাষার উন্নতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ব্যাকরণের প্রধান কাজ হলো ভাষাকে বিশ্লেষণ করে তার অন্তর্নিহিত নিয়ম ও কাঠামো তুলে ধরা। সুতরাং সঠিক উত্তর ভাষার বিশ্লেষণ।</div>
+    </div>
+    <!-- 35 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৫. ভাষার অভ্যন্তরীণ নিয়ম শৃঙ্খলার আবিষ্কারের নামই --</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সন্ধি</div>
+            <div class="option">খ) সমাস</div>
+            <div class="option">গ) উক্তি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ব্যাকরণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কোনো ভাষার ভেতরের নিয়ম-শৃঙ্খলা অনুসন্ধান ও বিবরণ দেওয়ার শাস্ত্র বা ব্যবস্থাই হলো ব্যাকরণ। সুতরাং সঠিক উত্তর ব্যাকরণ।</div>
+    </div>
+    <!-- 36 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৬. কোনটি ঠিক?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ব্যাকরণ ভাষার অনুগামী</div>
+            <div class="option">খ) ভাষা ব্যাকরণের অনুগামী</div>
+            <div class="option">গ) ব্যাকরণ শিক্ষার অনুগামী</div>
+            <div class="option">ঘ) ব্যাকরণ শব্দ যন্ত্রের অনুগামী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষের মুখে ভাষা আগে তৈরি হয় এবং ব্যাকরণ পরে সেই ভাষাকে বিশ্লেষণ করে। তাই ব্যাকরণ সর্বদা ভাষার অনুগামী। সুতরাং সঠিক উত্তর ব্যাকরণ ভাষার অনুগামী।</div>
+    </div>
+    <!-- 37 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৭. ব্যাকরণ ভাষাকে কী নির্দেশ করে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ভাষাকে চলতে</div>
+            <div class="option">খ) ভাষাকে শাসন করে</div>
+            <div class="option">গ) ভাষাকে বলিতে</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ভাষাকে বর্ণনা করে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আধুনিক ভাষাবিজ্ঞান অনুযায়ী ব্যাকরণের কাজ ভাষাকে জোর করে শাসন করা নয়, বরং ভাষার রূপ ও নিয়মকে বিশ্লেষণ ও বর্ণনা করা। সুতরাং সঠিক উত্তর ভাষাকে বর্ণনা করে।</div>
+    </div>
+    <!-- 38 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৮. বাংলা ভাষার প্রথম ব্যাকরণ রচনা করেন কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) মনোএল দ্য আসসুম্পসাঁও</div>
+            <div class="option">খ) ড. সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">গ) ড. সুকুমার সেন</div>
+            <div class="option">ঘ) ড. মুহম্মদ শহীদুল্লাহ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> পর্তুগিজ মিশনারি মনোএল দ্য আসসুম্পসাঁও সর্বপ্রথম বাংলা ভাষার ব্যাকরণ রচনা করেন। সুতরাং সঠিক উত্তর মনোএল দ্য আসসুম্পসাঁও।</div>
+    </div>
+    <!-- 39 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৯. বাংলা ভাষার প্রথম ব্যাকরণবিদ কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) মনোএল দ্য আসসুম্পসাঁও</div>
+            <div class="option">খ) ড. সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">গ) ড. সুকুমার সেন</div>
+            <div class="option">ঘ) ড. মুহম্মদ শহীদুল্লাহ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মনোএল দ্য আসসুম্পসাঁও প্রথম বাংলা ব্যাকরণ রচনা করায় তাঁকে বাংলা ভাষার প্রথম ব্যাকরণবিদ হিসেবে গণ্য করা হয়। সুতরাং সঠিক উত্তর মনোএল দ্য আসসুম্পসাঁও।</div>
+    </div>
+    <!-- 40 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪০. 'The Origin and Development of the Bengali Language' গ্রন্থটি রচনা করেছেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ড. সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">গ) হরপ্রসাদ শাস্ত্রী</div>
+            <div class="option">ঘ) স্যার জর্জ গ্রিয়ার্সন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার উদ্ভব ও ক্রমবিকাশ বিষয়ক এই বিখ্যাত গ্রন্থটি ড. সুনীতিকুমার চট্টোপাধ্যায় ১৯২৬ সালে রচনা করেন। সুতরাং সঠিক উত্তর ড. সুনীতিকুমার চট্টোপাধ্যায়।</div>
+    </div>
+    <!-- 41 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪১. "ব্যাকরণ মঞ্জুরী" কার লেখা?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ড. মুহম্মদ এনামুল হক</div>
+            <div class="option">গ) ড. সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">ঘ) মুহম্মদ আব্দুল হাই</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'ব্যাকরণ মঞ্জুরি' গ্রন্থটি ড. মুহম্মদ এনামুল হক ও মুহাম্মদ আব্দুল হাই যৌথভাবে রচনা করেন। সুতরাং সঠিক উত্তর ড. মুহম্মদ এনামুল হক।</div>
+    </div>
+    <!-- 42 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪২. প্রথম বাংলা 'থিসরাস' বা সমার্থক শব্দের অভিধান সংকলন করেন কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) অশোক মুখোপাধ্যায়</div>
+            <div class="option">গ) মুহাম্মদ হাবিবুর রহমান</div>
+            <div class="option">ঘ) জগন্নাথ চক্রবর্তী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> অশোক মুখোপাধ্যায় প্রথম বাংলা সমার্থক শব্দের অভিধান বা থিসরাস সংকলন করেন। সুতরাং সঠিক উত্তর অশোক মুখোপাধ্যায়।</div>
+    </div>
+    <!-- 43 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৩. 'বাংলাদেশের আঞ্চলিক ভাষার অভিধান' সম্পাদনা কে করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option">খ) ড. মুহম্মদ এনামুল হক</div>
+            <div class="option">গ) মুহম্মদ মনসুরউদ্দীন</div>
+            <div class="option">ঘ) মুহম্মদ আব্দুল হাই</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা একাডেমি থেকে প্রকাশিত 'বাংলাদেশের আঞ্চলিক ভাষার অভিধান' ড. মুহম্মদ শহীদুল্লাহর সম্পাদনায় প্রকাশিত হয়। সুতরাং সঠিক উত্তর ড. মুহম্মদ শহীদুল্লাহ।</div>
+    </div>
+    <!-- 44 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৪. 'বাংলা একাডেমী সংক্ষিপ্ত বাংলা অভিধান" এর সম্পাদক কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) মুহম্মদ আব্দুল হাই</div>
+            <div class="option">খ) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option">গ) ড. মুহম্মদ এনামুল হক</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) আহমদ শরীফ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'বাংলা একাডেমি সংক্ষিপ্ত বাংলা অভিধান'-এর সম্পাদক ছিলেন বিশিষ্ট ভাষাবিদ ও সাহিত্যিক ড. আহমদ শরীফ। সুতরাং সঠিক উত্তর আহমদ শরীফ।</div>
+    </div>
+    <!-- 45 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৫. "বঙ্গীয় শব্দকোষ" এর প্রণেতা-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) জ্ঞানেন্দ্রমোহন দাস</div>
+            <div class="option">খ) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) হরিচরণ বন্দোপাধ্যায়</div>
+            <div class="option">ঘ) ড. মুহম্মদ এনামুল হক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বৃহৎ ও প্রামাণ্য 'বঙ্গীয় শব্দকোষ'-এর প্রণেতা হলেন হরিচরণ বন্দ্যোপাধ্যায়। সুতরাং সঠিক উত্তর হরিচরণ বন্দোপাধ্যায়।</div>
+    </div>
+    <!-- 46 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৬. Morphology বঙ্গানুবাদ হলো-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রূপতত্ত্ব</div>
+            <div class="option">খ) ধ্বনিতত্ত্ব</div>
+            <div class="option">গ) অর্থতত্ত্ব</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভাষাবিজ্ঞানে 'Morphology'-এর বাংলা পরিভাষা হলো 'রূপতত্ত্ব' বা শব্দতত্ত্ব। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 47 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৭. রূপতত্ত্বের অপর নাম কি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যতত্ত্ব</div>
+            <div class="option">খ) পদক্রম</div>
+            <div class="option">গ) ধ্বনিতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) শব্দতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রূপতত্ত্ব শব্দের গঠন ও রূপ বিশ্লেষণ করে বলে এর অপর নাম 'শব্দতত্ত্ব'। সুতরাং সঠিক উত্তর শব্দতত্ত্ব।</div>
+    </div>
+    <!-- 48 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৮. 'সন্ধি' ব্যাকরণের কোন অংশের আলোচ্য বিষয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) রূপতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ধ্বনিতত্ত্ব</div>
+            <div class="option">গ) পদক্রম</div>
+            <div class="option">ঘ) বাক্য প্রকরণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সন্ধি মূলত পাশাপাশি অবস্থিত দুটি ধ্বনির মিলনকে বোঝায়, তাই এটি ধ্বনিতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর ধ্বনিতত্ত্ব।</div>
+    </div>
+    <!-- 49 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৯. ক্রিয়ামূল, ক্রিয়ার কাল ও পুরুষ ইত্যাদি ব্যাকরণের কোন অংশের আলোচ্য বিষয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যতত্ত্ব</div>
+            <div class="option">খ) পদক্রম</div>
+            <div class="option">গ) ধ্বনিতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) রূপতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ক্রিয়াপদের রূপগত কাঠামো হিসেবে ক্রিয়ামূল, ক্রিয়ার কাল ও পুরুষ রূপতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 50 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫০. ব্যাকরণের কোন অংশে কারক সম্পর্কে আলোচনা করা হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রূপতত্ত্ব</div>
+            <div class="option">খ) ধ্বনিতত্ত্ব</div>
+            <div class="option">গ) অর্থতত্ত্ব</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কারক নির্ণয়ে নামপদের সাথে বিভক্তি ও ক্রিয়াপদের রূপগত সম্পর্ক বিবেচনা করা হয়, যা রূপতত্ত্বের আলোচ্য বিষয়। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 51 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫১. বচন, লিঙ্গ, পুরুষ ইত্যাদি আলোচিত হয়-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রূপতত্ত্ব</div>
+            <div class="option">খ) ধ্বনিতত্ত্ব</div>
+            <div class="option">গ) অর্থতত্ত্ব</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বচন, লিঙ্গ ও পুরুষ পদ বা শব্দের রূপগত পরিবর্তনের সাথে সম্পর্কিত হওয়ায় এগুলো রূপতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 52 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫২. সর্বপ্রথম বাংলা ভাষার ব্যাকরণ রচনা করেন কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) মনোএল দ্য আসুম্পসাঁউ</div>
+            <div class="option">খ) রাজা রামমোহন রায়</div>
+            <div class="option">গ) রামেন্দ্র সুন্দর ত্রিবেদী</div>
+            <div class="option">ঘ) ন্যাথানিয়েল ব্রাসি হ্যালহেড</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> পাদ্রি মনোএল দ্য আসসুম্পসাঁও সর্বপ্রথম বাংলা ভাষার ব্যাকরণ রচনা করেন। সুতরাং সঠিক উত্তর মনোএল দ্য আসুম্পসাঁউ।</div>
+    </div>
+    <!-- 53 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৩. গৌড়ীয় বাংলা ব্যাকরণ রচনা করেছেন-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">খ) রামরাম বসু</div>
+            <div class="option">গ) রামনারায়ণ তর্করত্ন</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) রাজা রামমোহন রায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রাজা রামমোহন রায় ১৮৩৩ সালে 'গৌড়ীয় ব্যাকরণ' রচনা ও প্রকাশ করেন। সুতরাং সঠিক উত্তর রাজা রামমোহন রায়।</div>
+    </div>
+    <!-- 54 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৪. প্রথম কোন বাঙালি বাংলা ভাষায় ব্যাকরণ রচনা করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রাজা রামমোহন রায়</div>
+            <div class="option">খ) সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">গ) ড. মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option">ঘ) ড. এনামুল হক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রাজা রামমোহন রায় প্রথম বাঙালি যিনি বাংলা ভাষায় ব্যাকরণ রচনা করেন। সুতরাং সঠিক উত্তর রাজা রামমোহন রায়।</div>
+    </div>
+    <!-- 55 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৫. বাংলা একাডেমির ইংরেজি-বাংলা অভিধানের প্রধান সম্পাদক কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড. আনিসুজ্জামান</div>
+            <div class="option">খ) নরেন বিশ্বাস</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) জিল্লুর রহমান সিদ্দিকী</div>
+            <div class="option">ঘ) আবু ইসহাক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা একাডেমির ইংরেজি-বাংলা অভিধানের প্রধান সম্পাদক ছিলেন প্রখ্যাত শিক্ষাবিদ জিল্লুর রহমান সিদ্দিকী। সুতরাং সঠিক উত্তর জিল্লুর রহমান সিদ্দিকী।</div>
+    </div>
+    <!-- 56 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৬. ঈশ্বরচন্দ্র বিদ্যাসাগর রচিত ব্যাকরণ গ্রন্থের নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ব্যাকরণ কৌমুদী</div>
+            <div class="option">খ) ব্যাকরণ মঞ্জুষা</div>
+            <div class="option">গ) মুগ্ধবোধ ব্যাকরণ</div>
+            <div class="option">ঘ) অষ্টাধ্যায়ী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ঈশ্বরচন্দ্র বিদ্যাসাগর রচিত বাংলা ব্যাকরণ গ্রন্থটির নাম 'ব্যাকরণ কৌমুদী'। সুতরাং সঠিক উত্তর ব্যাকরণ কৌমুদী।</div>
+    </div>
+    <!-- 57 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৭. বাংলা ভাষায় প্রথম অভিধান সংকলন করেন কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রামচন্দ্র বিদ্যাবাগীশ</div>
+            <div class="option">খ) রাজশেখর বসু</div>
+            <div class="option">গ) হরিচরণ দে</div>
+            <div class="option">ঘ) অশোক মুখোপাধ্যায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রামচন্দ্র বিদ্যাবাগীশ ১৮১৭ সালে প্রথম বাংলা ভাষায় 'বঙ্গভাষাভিধান' নামে অভিধান সংকলন করেন। সুতরাং সঠিক উত্তর রামচন্দ্র বিদ্যাবাগীশ।</div>
+    </div>
+    <!-- 58 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৮. বাংলা ভাষায় ব্যাকরণ রচনা করেন নি-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) জন বিমস</div>
+            <div class="option">খ) ডানকান ফোর্বস</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) জর্জ গ্রিয়ারসন</div>
+            <div class="option">ঘ) জেমস কিথ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> স্যার জর্জ গ্রিয়ারসন ভারতের ভাষাসমূহের জরিপ ও ভাষাতত্ত্ব নিয়ে কাজ করলেও বাংলা ব্যাকরণ রচনা করেননি। সুতরাং সঠিক উত্তর জর্জ গ্রিয়ারসন।</div>
+    </div>
+    <!-- 59 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৯. একজন শ্রেষ্ঠ 'বৈয়াকরণিক' কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">খ) শরৎচন্দ্র চট্টোপাধ্যায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) পাণিনি</div>
+            <div class="option">ঘ) কোনটিই নয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রাচীন ভারতের পাণিনি সংস্কৃত ও প্রাচীন ব্যাকরণশাস্ত্রের অন্যতম শ্রেষ্ঠ বৈয়াকরণিক। সুতরাং সঠিক উত্তর পাণিনি।</div>
+    </div>
+    <!-- 60 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬০. বাংলা ভাষার প্রথম ব্যাকরণ বাংলাদেশের কোন অঞ্চলে রচিত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চট্টগ্রাম</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) গাজীপুর</div>
+            <div class="option">গ) নোয়াখালী</div>
+            <div class="option">ঘ) সিলেট</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মনোএল দ্য আসসুম্পসাঁও বর্তমান গাজীপুর জেলার ভাওয়াল অঞ্চলে অবস্থানকালে প্রথম বাংলা ব্যাকরণ রচনা করেন। সুতরাং সঠিক উত্তর গাজীপুর।</div>
+    </div>
+    <!-- 61 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬১. 'ব্যাকরণ' শব্দের ব্যুৎপত্তিগত অর্থ কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধারণ বিশ্লেষণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বিশেষভাবে বিশ্লেষণ</div>
+            <div class="option">গ) সাধারণ সংশ্লেষণ</div>
+            <div class="option">ঘ) বিশেষভাবে সংযোজন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'ব্যাকরণ' শব্দের ব্যুৎপত্তিগত অর্থ হলো বিশেষভাবে বিশ্লেষণ করা। সুতরাং সঠিক উত্তর বিশেষভাবে বিশ্লেষণ।</div>
+    </div>
+    <!-- 62 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬২. বাংলা ব্যাকরণের ধ্বনিতত্ত্ব অংশে কোন বিষয়টি আলোচনা করা হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সন্ধি</div>
+            <div class="option">খ) সমাস</div>
+            <div class="option">গ) কারক</div>
+            <div class="option">ঘ) প্রত্যয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সন্ধি ধ্বনির মিলনের নিয়ম নিয়ে কাজ করায় এটি ব্যাকরণের ধ্বনিতত্ত্ব অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর সন্ধি।</div>
+    </div>
+    <!-- 63 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৩. শব্দতত্ত্বের অপর নাম কি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) রূপতত্ত্ব</div>
+            <div class="option">খ) ধ্বনিতত্ত্ব</div>
+            <div class="option">গ) পদক্রম</div>
+            <div class="option">ঘ) বাক্যতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দতত্ত্বকে বাংলা ব্যাকরণে রূপতত্ত্বও বলা হয়ে থাকে। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 64 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৪. Philology শব্দের পরিভাষা কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) দর্শনবিদ্যা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ভাষাবিদ্যা</div>
+            <div class="option">গ) মনোবিদ্যা</div>
+            <div class="option">ঘ) ধ্বনিবিদ্যা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধারণত Philology-এর পরিভাষা ভাষাতত্ত্ব হলেও প্রদত্ত বিকল্পে ভাষাতত্ত্ব না থাকায় ও উত্তরপত্রে 'ভাষাবিদ্যা' চিহ্নিত থাকায় সঠিক উত্তর ভাষাবিদ্যা।</div>
+    </div>
+    <!-- 65 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৫. বাংলা ব্যাকরণে রূপতত্ত্বের আলোচ্য বিষয় কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনি</div>
+            <div class="option">খ) বিরাম চিহ্ন</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) প্রত্যয়</div>
+            <div class="option">ঘ) পদক্রম</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রত্যয় নতুন শব্দ গঠনের সাথে যুক্ত হওয়ায় এটি ব্যাকরণের রূপতত্ত্ব অংশে আলোচিত হয়। সুতরাং সঠিক উত্তর প্রত্যয়।</div>
+    </div>
+    <!-- 66 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৬. ধ্বনিতত্ত্ব ও শব্দতত্ত্বকে বাক্যে যথাযথভাবে ব্যবহার করার বিধানের নামই-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) রসতত্ত্ব</div>
+            <div class="option">খ) রূপতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) বাক্যতত্ত্ব</div>
+            <div class="option">ঘ) ক্রিয়ার কাল</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দ ও ধ্বনির উপাদানকে সঠিক নিয়মে সাজিয়ে বাক্য গঠনের বিধানই হলো বাক্যতত্ত্ব। সুতরাং সঠিক উত্তর বাক্যতত্ত্ব।</div>
+    </div>
+    <!-- 67 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৭. 'শব্দ' আলোচিত হয় ব্যাকরণের কোন অংশে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনিতত্ত্বে</div>
+            <div class="option">খ) বাক্যতত্ত্বে</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) রূপতত্ত্বে</div>
+            <div class="option">ঘ) অর্থতত্ত্বে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দের গঠন ও রূপ বিশ্লেষণ রূপতত্ত্ব বা শব্দতত্ত্বে হয়, তাই 'শব্দ' রূপতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর রূপতত্ত্বে।</div>
+    </div>
+    <!-- 68 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৮. 'লেক্সিকোগ্রাফি' কোন বিষয় নিয়ে আলোচনা করে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনিতত্ত্ব</div>
+            <div class="option">খ) অর্থতত্ত্ব</div>
+            <div class="option">গ) শব্দতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) অভিধানতত্ত্ব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> Lexicography বা লেক্সিকোগ্রাফি হলো অভিধান রচনা ও সংকলন বিষয়ক শাস্ত্র, অর্থাৎ অভিধানতত্ত্ব। সুতরাং সঠিক উত্তর অভিধানতত্ত্ব।</div>
+    </div>
+    <!-- 69 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৯. রূপতত্ত্বের অন্তর্ভুক্ত কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) প্রতিশব্দ</div>
+            <div class="option">খ) বাগধারা</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ক্রিয়া বিশেষণ</div>
+            <div class="option">ঘ) উক্তি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> পদপ্রকরণ ও ক্রিয়া বিশেষণ শব্দ বা পদের শ্রেণি ও রূপগত আলোচনার অন্তর্ভুক্ত, যা রূপতত্ত্বে আলোচিত হয়। সুতরাং সঠিক উত্তর ক্রিয়া বিশেষণ।</div>
+    </div>
+    <!-- 70 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭০. উপসর্গ ব্যাকরণের কোন অংশের আলোচ্য বিষয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনিতত্ত্ব</div>
+            <div class="option">খ) বাক্যতত্ত্ব</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) রূপতত্ত্ব</div>
+            <div class="option">ঘ) পদক্রম</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> উপসর্গ শব্দের পূর্বে যুক্ত হয়ে নতুন শব্দ গঠন করে বলে এটি রূপতত্ত্বের আলোচ্য বিষয়। সুতরাং সঠিক উত্তর রূপতত্ত্ব।</div>
+    </div>
+    <!-- 71 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭১. ব্যাকরণে সার্বিক আলোচ্য বিষয় কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ৬টি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ৪টি</div>
+            <div class="option">গ) ৩টি</div>
+            <div class="option">ঘ) ২টি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ব্যাকরণের সার্বিক বা প্রধান আলোচ্য বিষয় ৪টি: ধ্বনিতত্ত্ব, রূপতত্ত্ব, বাক্যতত্ত্ব ও অর্থতত্ত্ব। (পিডিএফে খ-তে ৪টি সবুজ চিহ্নিত এবং ব্যাখ্যাতেও ৪টি বলা আছে)। সুতরাং সঠিক উত্তর ৪টি।</div>
+    </div>
+
+</div>
+
+<!-- যাচাইমূলক পরীক্ষা ভিউ -->
+<div class="mcq-container hidden" id="examView">
+    <div class="exam-info-banner">
+        <div class="exam-meta">
+            <strong>যাচাইমূলক পরীক্ষা</strong> | প্রশ্ন সংখ্যা: <span id="examTotalQText">২০</span>টি | পূর্ণমান: <span id="examFullMarkText">২০</span><br>
+            বরাদ্দকৃত সময়: <strong id="examAllocatedMinText">৭ মিনিট</strong> | প্রতিটি ভুল উত্তরের জন্য <strong>০.৫০</strong> নম্বর কাটা যাবে।
+        </div>
+        <div class="timer-box" id="examTimerBox">
+            ⏱️ সময় বাকি: <span id="timerDisplay">০৭:০০</span>
+        </div>
+    </div>
+
+    <!-- ফলাফল সামারি (সাবমিটের পর দেখাবে) -->
+    <div class="result-summary-card hidden" id="resultSummary"></div>
+
+    <!-- পরীক্ষার প্রশ্নসমূহ -->
+    <div id="examQuestionsList"></div>
+
+    <!-- নিচে সাবমিট ও পুনরায় পরীক্ষা বাটন -->
+    <div class="exam-footer-actions">
+        <button type="button" class="submit-exam-btn" id="submitExamBtn" onclick="submitExam(false)">✅ পরীক্ষা সাবমিট করুন</button>
+        <button type="button" class="retake-exam-btn hidden" id="retakeExamBtn" onclick="startExamView()">🔄 পুনরায় পরীক্ষা দিন</button>
+    </div>
+</div>
+
+<script>
+    const toBnDigits = (val) => String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+    const formatNumberBn = (num) => {
+        const fixed = Number.isInteger(num) ? num.toString() : num.toFixed(2);
+        return toBnDigits(fixed);
+    };
+
+    const allHomeCards = Array.from(document.querySelectorAll('#homeView .mcq-card'));
+    const totalChapterQuestions = allHomeCards.length;
+
+    // যাচাইমূলক পরীক্ষার প্রশ্ন নম্বর (আপনার তালিকা দিলে আপডেট করা হবে)
+    const examQuestionNumbers = [3, 5, 7, 16, 19, 22, 25, 27, 36, 37, 39, 42, 44, 45, 55, 56, 57, 60, 64];
+    
+
+    // হোম ভিউ থেকে নির্ধারিত প্রশ্ন, অপশন, সঠিক উত্তর ও ব্যাখ্যা সংগ্রহ
+    const examQuestionsData = examQuestionNumbers
+        .filter(qNum => qNum >= 1 && qNum <= allHomeCards.length)
+        .map(qNum => {
+            const card = allHomeCards[qNum - 1];
+            const rawTitle = card.querySelector('.q-title').textContent.trim();
+            const titleWithoutNum = rawTitle.replace(/^[০-৯0-9]+\.\s*/, '');
+            const optionEls = Array.from(card.querySelectorAll('.option'));
+
+            let correctIndex = 0;
+            const options = optionEls.map((el, idx) => {
+                if (el.classList.contains('correct')) {
+                    correctIndex = idx;
+                }
+                const clone = el.cloneNode(true);
+                const tick = clone.querySelector('.red-tick');
+                if (tick) tick.remove();
+                return clone.textContent.trim();
+            });
+
+            const explanationEl = card.querySelector('.explanation');
+            const explanationHTML = explanationEl ? explanationEl.innerHTML : '';
+
+            return {
+                originalNum: qNum,
+                title: titleWithoutNum,
+                options,
+                correctIndex,
+                explanationHTML
+            };
+        });
+
+    // প্রতি ৬টি প্রশ্নে ২ মিনিট (পূর্ণ সংখ্যায় রূপান্তরিত)
+    const totalExamQuestions = examQuestionsData.length;
+    const allocatedMinutes = Math.max(1, Math.round((totalExamQuestions / 6) * 2));
+
+    let userAnswers = {};
+    let isSubmitted = false;
+    let isExamActive = false;
+    let timerInterval = null;
+    let remainingSeconds = allocatedMinutes * 60;
+
+    const topBar = document.getElementById('topBar');
+    const homeView = document.getElementById('homeView');
+    const examView = document.getElementById('examView');
+    const homeNavBtn = document.getElementById('homeNavBtn');
+    const compactCountBtn = document.getElementById('compactCountBtn');
+    const examNavBtn = document.getElementById('examNavBtn');
+    const examShowingBadge = document.getElementById('examShowingBadge');
+    const headerTimerPill = document.getElementById('headerTimerPill');
+    const floatingExamHud = document.getElementById('floatingExamHud');
+    const hudQuestionCount = document.getElementById('hudQuestionCount');
+    const hudTimerText = document.getElementById('hudTimerText');
+
+    compactCountBtn.textContent = toBnDigits(totalChapterQuestions);
+    hudQuestionCount.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+    examShowingBadge.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+
+    function notifyParentHeight() {
+        try {
+            if (window.parent && window.parent !== window) {
+                const h = Math.max(
+                    document.documentElement ? document.documentElement.scrollHeight : 0,
+                    document.body ? document.body.scrollHeight : 0
+                );
+                window.parent.postMessage({ type: 'resize-frame', height: h }, '*');
+            }
+        } catch (e) {}
+    }
+
+    function scrollToTopSmooth() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        topBar.classList.remove('hide-top');
+        setTimeout(notifyParentHeight, 120);
+    }
+
+    function showHomeView() {
+        clearInterval(timerInterval);
+        isExamActive = false;
+        examView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        homeNavBtn.classList.add('active-btn');
+        examNavBtn.classList.remove('active-btn');
+        floatingExamHud.classList.add('hidden');
+        examShowingBadge.classList.add('hidden');
+        headerTimerPill.classList.add('hidden');
+        scrollToTopSmooth();
+    }
+
+    function startExamView() {
+        clearInterval(timerInterval);
+        userAnswers = {};
+        isSubmitted = false;
+        isExamActive = true;
+        remainingSeconds = allocatedMinutes * 60;
+
+        homeView.classList.add('hidden');
+        examView.classList.remove('hidden');
+        examNavBtn.classList.add('active-btn');
+        homeNavBtn.classList.remove('active-btn');
+
+        floatingExamHud.classList.remove('hidden');
+        examShowingBadge.classList.remove('hidden');
+        headerTimerPill.classList.remove('hidden');
+        examShowingBadge.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+        hudQuestionCount.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+
+        document.getElementById('examTotalQText').textContent = toBnDigits(totalExamQuestions);
+        document.getElementById('examFullMarkText').textContent = toBnDigits(totalExamQuestions);
+        document.getElementById('examAllocatedMinText').textContent = `${toBnDigits(allocatedMinutes)} মিনিট`;
+
+        const resultSummary = document.getElementById('resultSummary');
+        resultSummary.classList.add('hidden');
+        resultSummary.innerHTML = '';
+
+        document.getElementById('submitExamBtn').classList.remove('hidden');
+        document.getElementById('retakeExamBtn').classList.add('hidden');
+
+        renderExamQuestions();
+        updateTimerDisplay();
+
+        timerInterval = setInterval(() => {
+            remainingSeconds--;
+            updateTimerDisplay();
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                submitExam(true);
+            }
+        }, 1000);
+
+        scrollToTopSmooth();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+        const secs = Math.max(0, remainingSeconds) % 60;
+        const formatted = `${toBnDigits(String(mins).padStart(2, '0'))}:${toBnDigits(String(secs).padStart(2, '0'))}`;
+        document.getElementById('timerDisplay').textContent = formatted;
+        headerTimerPill.textContent = `⏱️ ${formatted}`;
+        hudTimerText.textContent = `⏱️ ${formatted}`;
+    }
+
+    function renderExamQuestions() {
+        const container = document.getElementById('examQuestionsList');
+        container.innerHTML = '';
+
+        examQuestionsData.forEach((q, idx) => {
+            const serial = toBnDigits(idx + 1);
+            const card = document.createElement('div');
+            card.className = 'mcq-card';
+            card.id = `exam-card-${idx}`;
+
+            const optionsHTML = q.options.map((optText, optIdx) => `
+                <div class="option clickable" id="exam-opt-${idx}-${optIdx}" onclick="selectOption(${idx}, ${optIdx})">
+                    <span class="radio-circle"></span>
+                    <span>${optText}</span>
+                </div>
+            `).join('');
+
+            const expPart = q.explanationHTML
+                ? `<div class="explanation hidden" id="exam-exp-${idx}">${q.explanationHTML}</div>`
+                : '';
+
+            card.innerHTML = `
+                <div class="q-header">
+                    <p class="q-title">${serial}. ${q.title}</p>
+                    <span class="status-badge hidden" id="exam-status-${idx}"></span>
+                </div>
+                <div class="options-grid">
+                    ${optionsHTML}
+                </div>
+                ${expPart}
+            `;
+
+            container.appendChild(card);
+        });
+        setTimeout(notifyParentHeight, 80);
+    }
+
+    function selectOption(qIdx, optIdx) {
+        if (isSubmitted) return;
+        userAnswers[qIdx] = optIdx;
+
+        for (let i = 0; i < 4; i++) {
+            const el = document.getElementById(`exam-opt-${qIdx}-${i}`);
+            if (el) {
+                if (i === optIdx) {
+                    el.classList.add('selected');
+                } else {
+                    el.classList.remove('selected');
+                }
+            }
+        }
+    }
+
+    function submitExam(isAutoTimeUp = false) {
+        if (isSubmitted) return;
+        isSubmitted = true;
+        isExamActive = false;
+        floatingExamHud.classList.add('hidden');
+        headerTimerPill.classList.add('hidden');
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let wrongCount = 0;
+        let skippedCount = 0;
+
+        examQuestionsData.forEach((q, idx) => {
+            const chosen = userAnswers[idx];
+            const statusBadge = document.getElementById(`exam-status-${idx}`);
+            const expBox = document.getElementById(`exam-exp-${idx}`);
+
+            statusBadge.classList.remove('hidden');
+            if (expBox) expBox.classList.remove('hidden');
+
+            for (let i = 0; i < 4; i++) {
+                const optEl = document.getElementById(`exam-opt-${idx}-${i}`);
+                optEl.classList.remove('clickable', 'selected');
+                const optText = q.options[i];
+
+                if (i === q.correctIndex) {
+                    optEl.classList.add('correct');
+                    optEl.innerHTML = `<span class="red-tick">✔</span> <span>${optText}</span>`;
+                } else if (chosen !== undefined && i === chosen && chosen !== q.correctIndex) {
+                    optEl.classList.add('wrong');
+                    optEl.innerHTML = `<span class="wrong-cross">✖</span> <span>${optText}</span>`;
+                } else {
+                    optEl.innerHTML = `<span>${optText}</span>`;
+                }
+            }
+
+            if (chosen === undefined) {
+                skippedCount++;
+                statusBadge.textContent = 'উত্তর দেওয়া হয়নি';
+                statusBadge.classList.add('status-skipped');
+            } else if (chosen === q.correctIndex) {
+                correctCount++;
+                statusBadge.textContent = 'সঠিক (+১)';
+                statusBadge.classList.add('status-correct');
+            } else {
+                wrongCount++;
+                statusBadge.textContent = 'ভুল (-০.৫০)';
+                statusBadge.classList.add('status-wrong');
+            }
+        });
+
+        const negativeMarks = wrongCount * 0.50;
+        const obtainedMarks = correctCount - negativeMarks;
+        const attemptedCount = correctCount + wrongCount;
+        const accuracyPct = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+        const correctPct = totalExamQuestions > 0 ? (correctCount / totalExamQuestions) * 100 : 0;
+        const wrongPct = totalExamQuestions > 0 ? (wrongCount / totalExamQuestions) * 100 : 0;
+        const skipPct = totalExamQuestions > 0 ? (skippedCount / totalExamQuestions) * 100 : 0;
+
+        const resultSummary = document.getElementById('resultSummary');
+        resultSummary.classList.remove('hidden');
+        resultSummary.innerHTML = `
+            <div class="result-top-row">
+                <h2>${isAutoTimeUp ? '⏰ সময় শেষ! যাচাইমূলক পরীক্ষার ফলাফল ও পূর্ণাঙ্গ সমাধান' : '📊 যাচাইমূলক পরীক্ষার ফলাফল ও পূর্ণাঙ্গ সমাধান'}</h2>
+                <span class="result-accuracy-pill">নির্ভুলতা: ${toBnDigits(accuracyPct)}%</span>
+            </div>
+            <div class="result-grid">
+                <div class="res-stat score-box">
+                    <span class="label">প্রাপ্ত নম্বর</span>
+                    <span class="val">${formatNumberBn(obtainedMarks)}/${toBnDigits(totalExamQuestions)}</span>
+                </div>
+                <div class="res-stat ok-box">
+                    <span class="label">সঠিক</span>
+                    <span class="val">${toBnDigits(correctCount)} (+${toBnDigits(correctCount)})</span>
+                </div>
+                <div class="res-stat neg-box">
+                    <span class="label">ভুল ও কাটা</span>
+                    <span class="val">${toBnDigits(wrongCount)} (-${formatNumberBn(negativeMarks)})</span>
+                </div>
+                <div class="res-stat skip-box">
+                    <span class="label">বাদ</span>
+                    <span class="val">${toBnDigits(skippedCount)}</span>
+                </div>
+            </div>
+            <div class="result-progress-track" title="সঠিক, ভুল ও বাদ পড়া প্রশ্নের অনুপাত">
+                <div class="prog-correct" style="width: ${correctPct}%;"></div>
+                <div class="prog-wrong" style="width: ${wrongPct}%;"></div>
+                <div class="prog-skip" style="width: ${skipPct}%;"></div>
+            </div>
+        `;
+
+        document.getElementById('submitExamBtn').classList.add('hidden');
+        document.getElementById('retakeExamBtn').classList.remove('hidden');
+
+        scrollToTopSmooth();
+    }
+
+    // স্ক্রল করলে উপরের হেডার লুকানো ও উপরে উঠলে দেখানো
+    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+
+    function handleScroll() {
+        const currentScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+
+        if (currentScrollY <= 50) {
+            topBar.classList.remove('hide-top');
+            lastScrollY = currentScrollY;
+            return;
+        }
+
+        const diff = currentScrollY - lastScrollY;
+        if (diff > 6) {
+            topBar.classList.add('hide-top');
+            lastScrollY = currentScrollY;
+        } else if (diff < -6) {
+            topBar.classList.remove('hide-top');
+            lastScrollY = currentScrollY;
+        }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('load', notifyParentHeight);
+</script>
+
+</body>
+</html>
