@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ & যাচাই পরীক্ষা</title>
+    <style>
+        body {
+            font-family: 'SolaimanLipi', 'Noto Sans Bengali', Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 12px;
+            padding-top: 56px;
+        }
+        /* নিচে স্ক্রল করলে সরে যাবে, উপরে উঠলেই ভেসে উঠবে */
+        .floating-top-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            padding: 4px 12px 0 12px;
+            box-sizing: border-box;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .floating-top-wrapper.hide-top {
+            transform: translateY(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .header-bar {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .header-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .nav-btn {
+            background: #ffffff;
+            color: #1e3a8a;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.15s;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .nav-btn:hover {
+            background: #e0e7ff;
+            transform: translateY(-1px);
+        }
+        .nav-btn.count-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .nav-btn.count-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        .nav-btn.exam-btn {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+        .nav-btn.exam-btn:hover {
+            background: #fbbf24;
+        }
+        .nav-btn.active-btn {
+            outline: 2px solid #93c5fd;
+        }
+        .exam-showing-badge {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .top-exam-pill {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        /* পরীক্ষা চলাকালীন সর্বদা ভিজিবল স্ট্যাকড বাটন: উপরে প্রশ্ন সংখ্যা, নিচে সময় */
+        .floating-exam-hud {
+            position: fixed;
+            top: 46px;
+            right: 14px;
+            z-index: 1005;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            background: #0f172a;
+            border: 1.5px solid #ffffff;
+            border-radius: 10px;
+            padding: 5px 9px;
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28);
+            user-select: none;
+        }
+        .hud-q-count-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11.5px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            font-family: inherit;
+            cursor: default;
+        }
+        .hud-timer-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-size: 12.5px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            font-family: inherit;
+            cursor: default;
+        }
+        .mcq-container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .mcq-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 12px 14px;
+            margin-bottom: 13px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.035);
+            transition: box-shadow 0.2s;
+        }
+        .mcq-card:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.07);
+        }
+        .q-header {
+            margin-bottom: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .q-title {
+            font-size: 15.5px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0;
+            line-height: 1.45;
+        }
+        .status-badge {
+            font-size: 11.5px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .status-correct {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+        .status-wrong {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .status-skipped {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        .option {
+            padding: 6px 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 13.5px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .option.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #14532d;
+            font-weight: bold;
+        }
+        .option.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+            font-weight: bold;
+        }
+        .option.clickable {
+            cursor: pointer;
+            user-select: none;
+        }
+        .option.clickable:hover {
+            background: #eef2ff;
+            border-color: #6366f1;
+        }
+        .option.selected {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1e3a8a;
+            font-weight: bold;
+        }
+        .red-tick {
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .wrong-cross {
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 15px;
+            line-height: 1;
+        }
+        .radio-circle {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #94a3b8;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .option.selected .radio-circle {
+            border-color: #2563eb;
+            background: radial-gradient(#2563eb 45%, transparent 50%);
+        }
+        .explanation {
+            background: #eff6ff;
+            border-left: 3.5px solid #3b82f6;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #1e293b;
+            border-radius: 0 5px 5px 0;
+            line-height: 1.5;
+        }
+        .explanation strong {
+            color: #1d4ed8;
+        }
+
+        /* যাচাইমূলক পরীক্ষা প্যানেল */
+        .exam-info-banner {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #1e3a8a;
+            border-radius: 7px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+        }
+        .exam-meta {
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .exam-meta strong {
+            color: #1e3a8a;
+        }
+        .timer-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* কম্প্যাক্ট ও দৃষ্টিনন্দন ফলাফল কার্ড */
+        .result-summary-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1.5px solid #1e3a8a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 10px rgba(30, 58, 138, 0.1);
+        }
+        .result-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .result-summary-card h2 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: 16px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .result-accuracy-pill {
+            background: #eef2ff;
+            color: #1e3a8a;
+            border: 1px solid #c7d2fe;
+            font-size: 12.5px;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+        .res-stat {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 7px 8px;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .res-stat .label {
+            font-size: 11.5px;
+            color: #64748b;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .res-stat .val {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .res-stat.score-box {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .res-stat.score-box .val {
+            color: #1d4ed8;
+            font-size: 16px;
+        }
+        .res-stat.ok-box {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .res-stat.ok-box .val {
+            color: #15803d;
+        }
+        .res-stat.neg-box {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .res-stat.neg-box .val {
+            color: #dc2626;
+        }
+        .res-stat.skip-box {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        .res-stat.skip-box .val {
+            color: #b45309;
+        }
+        .result-progress-track {
+            margin-top: 9px;
+            height: 6px;
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+        }
+        .prog-correct {
+            background: #16a34a;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        .prog-wrong {
+            background: #ef4444;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        .prog-skip {
+            background: #f59e0b;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        @media (max-width: 560px) {
+            .result-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .exam-footer-actions {
+            text-align: center;
+            margin: 24px 0 36px 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .submit-exam-btn {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 32px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            font-family: inherit;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .submit-exam-btn:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+        .retake-exam-btn {
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .retake-exam-btn:hover {
+            background: #1e40af;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+                padding-top: 72px;
+            }
+            .header-bar {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .nav-btn {
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            .floating-exam-hud {
+                top: 64px;
+                right: 12px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- পরীক্ষা চলাকালীন সর্বদা ভিজিবল: ঠিক উপরে প্রশ্ন সংখ্যা ও নিচে সময় -->
+<div class="floating-exam-hud hidden" id="floatingExamHud">
+    <span class="hud-q-count-btn" id="hudQuestionCount">প্রশ্ন: ২৩</span>
+    <span class="hud-timer-btn" id="hudTimerText">⏱️ ০৮:০০</span>
+</div>
+
+<div class="floating-top-wrapper" id="topBar">
+    <div class="header-bar">
+        <div class="header-left">
+            <button type="button" class="nav-btn active-btn" id="homeNavBtn" style="margin-left: 22px;" onclick="showHomeView()" title="হোমে যান">  Home</button>
+            <button type="button" class="nav-btn count-btn" id="compactCountBtn" onclick="scrollToTopSmooth()" title="প্রশ্ন সংখ্যা">৬৫</button>
+            <button type="button" class="nav-btn exam-btn" id="examNavBtn" onclick="startExamView()" title="যাচাইমূলক পরীক্ষা দিন">যাচাই</button>
+        </div>
+        <div class="header-right">
+            <span class="exam-showing-badge hidden" id="examShowingBadge">প্রশ্ন: ২৩</span>
+            <span class="top-exam-pill hidden" id="headerTimerPill">⏱️ ০৮:০০</span>
+        </div>
+    </div>
+</div>
+
+<!-- হোম ভিউ: প্রশ্ন ও সমাধান -->
+<div class="mcq-container" id="homeView">
+
+    <!-- ১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১. লেখার সময় বিশ্রামের জন্য আমরা যে চিহ্নগুলো ব্যবহার করে থাকি সেগুলোকে কী বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশ্রাম চিহ্ন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বিরাম চিহ্ন</div>
+            <div class="option">গ) বিভাজন চিহ্ন</div>
+            <div class="option">ঘ) সাংকেতিক চিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের অর্থ সুস্পষ্টভাবে বোঝানোর জন্য বাক্যের মধ্যে বা শেষে বিরতি দেওয়ার জন্য যেসব চিহ্ন ব্যবহৃত হয়, তাদের বিরাম চিহ্ন বা যতি চিহ্ন বা ছেদ চিহ্ন বলা হয়।</div>
+    </div>
+
+    <!-- ২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২. বিরাম-চিহ্ন কেন ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যকে অলংকৃত করার জন্য</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বাক্যের অর্থ স্পষ্টকরণের জন্য</div>
+            <div class="option">গ) বাক্যের সৌন্দর্যের জন্য</div>
+            <div class="option">ঘ) বাক্য সংকোচনের জন্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিরাম চিহ্নের প্রধান কাজ হলো বাক্যের ভাব ও অর্থকে পাঠকের কাছে সহজ এবং স্পষ্টভাবে ফুটিয়ে তোলা।</div>
+    </div>
+
+    <!-- ৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩. বাংলা ভাষায় যতি চিহ্ন প্রচলন করেন কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">খ) দীনবন্ধু মিত্র</div>
+            <div class="option">গ) কালীপ্রসন্ন সিংহ</div>
+            <div class="option">ঘ) রাজা রামমোহন রায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ১৮৪৭ সালে ঈশ্বরচন্দ্র বিদ্যাসাগর তাঁর 'বেতাল পঞ্চবিংশতি' গ্রন্থে সর্বপ্রথম আধুনিক যতি চিহ্নের সার্থক প্রয়োগ করেন।</div>
+    </div>
+
+    <!-- ৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪. বাংলা ভাষায় যতি বা ছেদ চিহ্ন মোট কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ৯টি</div>
+            <div class="option">খ) ১১টি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ১২টি</div>
+            <div class="option">ঘ) ১০টি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ব্যাকরণ অনুযায়ী বাংলা ভাষায় ব্যবহৃত প্রধান যতি বা ছেদ চিহ্নের (বা বিরাম চিহ্ন) সংখ্যা হলো ১২টি। প্রচলিত ১২টি যতি চিহ্ন হলো: ১. কমা (,) ২. সেমিকোলন (;) ৩. ড্যাশ (—) ৪. কোলন (:) ৫. কোলন ড্যাশ (:-) ৬. দাঁড়ি বা পূর্ণচ্ছেদ (।) ৭. প্রশ্নবোধক চিহ্ন (?) ৮. বিস্ময়সূচক চিহ্ন (!) ৯. উদ্ধরণ চিহ্ন ("") ১০. লোপ চিহ্ন বা ইলেক (’) ১১. হাইফেন (-) ১২. বন্ধনী চিহ্ন ((), {}, [])।</div>
+    </div>
+
+    <!-- ৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫. বিরাম চিহ্ন ব্যবহৃত হয় না?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যের অর্থ সহজভাবে বোঝাতে</div>
+            <div class="option">খ) শ্বাস বিরতির জায়গা দেখাতে</div>
+            <div class="option">গ) বাক্যকে অলংকৃত করতে</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) বক্তার মেজাজকে স্পষ্ট করতে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিরাম চিহ্ন বাক্যের অর্থ স্পষ্ট করতে এবং শ্বাস বিরতি দিতে ব্যবহৃত হয়, কিন্তু বক্তার মেজাজ স্পষ্ট করার জন্য বিরাম চিহ্নের ব্যবহার ব্যাকরণগতভাবে প্রধান উদ্দেশ্য নয়।</div>
+    </div>
+
+    <!-- ৬ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬. পাদচ্ছেদ কার পরিভাষা?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) কমা</div>
+            <div class="option">খ) কোলন</div>
+            <div class="option">গ) সেমিকোলন</div>
+            <div class="option">ঘ) প্যারাগ্রাফ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কমার (,) বাংলা পরিভাষা হলো 'পাদচ্ছেদ'।</div>
+    </div>
+
+    <!-- ৭ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭. 'কমা' কোথায় বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যের মাঝে কোন পদ ব্যাখ্যা করার জন্য</div>
+            <div class="option">খ) প্রশ্ন বোঝানোর জন্য</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সম্বোধন পদের জন্য</div>
+            <div class="option">ঘ) কোন অপূর্ণ বাক্যের জন্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যে কাউকে সম্বোধন করে কিছু বললে সম্বোধন পদের পরে কমা (,) বসে।</div>
+    </div>
+
+    <!-- ৮ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮. তারিখ লিখতে কোন যতি চিহ্নের ব্যবহার হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সেমিকোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) কমা</div>
+            <div class="option">গ) দাঁড়ি</div>
+            <div class="option">ঘ) কোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> তারিখ লিখতে মাস ও বছরের মাঝখানে কমা (,) ব্যবহৃত হয়। যেমন: ১০ বৈশাখ, ১৪৩১। তারিখ লেখার ক্ষেত্রে মাসের পর কমা বসে, কিন্তু সাল বা বছরের শেষে একটি প্রান্তিক বিরাম চিহ্ন (দাঁড়ি) দেওয়া উচিত। প্রমিত নিয়মে মাসের পর কমা এখন ঐচ্ছিক, তবে কমা দিলে সাল শেষে দাঁড়ি আবশ্যক।</div>
+    </div>
+
+    <!-- ৯ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯. বাড়ি বা রাস্তার নামের পরে কোন যতি চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) দাঁড়ি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) কমা</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option">ঘ) ড্যাশ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ঠিকানা লেখার ক্ষেত্রে বাড়ি বা রাস্তার নামের পরে কমা (,) ব্যবহার করা হয়।</div>
+    </div>
+
+    <!-- ১০ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০. একাধিক স্বাধীন বাক্যকে একটি বাক্যে লিখলে সেগুলোর মাঝখানে কোন চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) হাইফেন</div>
+            <div class="option">খ) ড্যাশ</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সেমিকোলন</div>
+            <div class="option">ঘ) কমা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> একাধিক স্বাধীন বাক্যকে যখন একটি বাক্যের অন্তর্ভুক্ত করা হয়, তখন তাদের সংযোগস্থলে কমার চেয়ে বেশি বিরতির জন্য সেমিকোলন (;) বসে।</div>
+    </div>
+
+    <!-- ১১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১. দুটি বাক্যের মধ্যে অর্থের সম্বন্ধ থাকলে কোন বিরাম চিহ্ন বসবে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কমা</div>
+            <div class="option">খ) হাইফেন</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> দুটি বাক্যের মধ্যে ভাবের বা অর্থের ঘনিষ্ঠ সম্বন্ধ থাকলে তাদের মাঝখানে সেমিকোলন (;) বসে।</div>
+    </div>
+
+    <!-- ১২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১২. বাক্যে সেমিকোলন (;) থাকলে কতক্ষণ থামতে হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ১ বলতে যে সময় লাগে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ১ বলার দ্বিগুণ সময়</div>
+            <div class="option">গ) এক সেকেন্ড</div>
+            <div class="option">ঘ) কোনোটিই নয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সেমিকোলনের ক্ষেত্রে বিরতিকাল হলো 'এক' বলতে যে সময় লাগে তার দ্বিগুণ সময়।</div>
+    </div>
+
+    <!-- ১৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৩. বাক্যে 'কমা' অপেক্ষা বেশি বিরতির প্রয়োজনে কী বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সেমিকোলন</div>
+            <div class="option">খ) কোলন ড্যাস</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option">ঘ) হাইফেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কমার চেয়ে বেশি বিরতি এবং দাঁড়ির চেয়ে কম বিরতির প্রয়োজন হলে সেমিকোলন ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ১৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৪. কোন যতিচিহ্ন বাক্যের মধ্যকার বিরতি-কাল নির্দেশ করে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) হাইফেন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সেমিকোলন</div>
+            <div class="option">গ) লোপ</div>
+            <div class="option">ঘ) বন্ধনী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিকল্পগুলোর মধ্যে সেমিকোলন বাক্যের মাঝখানে ব্যবহৃত একটি প্রধান বিরতি চিহ্ন।</div>
+    </div>
+
+    <!-- ১৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৫. প্রান্তিক বিরাম চিহ্ন কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কমা</div>
+            <div class="option">খ) সেমিকোলন</div>
+            <div class="option">গ) ড্যাশ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) প্রশ্নচিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের শেষে ব্যবহৃত চিহ্নগুলোকে প্রান্তিক বিরাম চিহ্ন বলে। দাঁড়ি (।), প্রশ্নচিহ্ন (?) এবং বিস্ময়চিহ্ন (!) হলো প্রান্তিক বিরাম চিহ্ন।</div>
+    </div>
+
+    <!-- ১৬ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৬. কোনটি প্রান্তিক বিরাম চিহ্ন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) দাঁড়ি</div>
+            <div class="option">খ) কোলন</div>
+            <div class="option">গ) কমা</div>
+            <div class="option">ঘ) ড্যাস</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> দাঁড়ি বাক্যের সমাপ্তিতে বা শেষে বসে, তাই এটি একটি প্রান্তিক বিরাম চিহ্ন।</div>
+    </div>
+
+    <!-- ১৭ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৭. 'কী বললে, আমি পাগল __' শূন্যস্থানে কী বসবে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) বিস্ময়চিহ্ন</div>
+            <div class="option">খ) প্রশ্নবোধক</div>
+            <div class="option">গ) দাঁড়ি</div>
+            <div class="option">ঘ) ড্যাশ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আকস্মিক আবেগ বা মনের বিশেষ ভাব (যেমন এখানে অবাক হওয়া বা ক্ষোভ) প্রকাশে বিস্ময়চিহ্ন (!) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ১৮ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৮. বাক্যে দাঁড়ি (।) থাকলে কতক্ষণ থামতে হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) এক (১) সেকেন্ড বিরতির প্রয়োজন</div>
+            <div class="option">খ) এক (১) বলতে যে সময় লাগে</div>
+            <div class="option">গ) এক (১) বলার দ্বিগুণ সময়</div>
+            <div class="option">ঘ) দুই (২) সেকেন্ড</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের পরিসমাপ্তি বোঝাতে দাঁড়ি ব্যবহৃত হয় এবং এখানে বিরতিকাল হলো এক সেকেন্ড।</div>
+    </div>
+
+    <!-- ১৯ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৯. হৃদয়াবেগ প্রকাশ করতে হলে কোন চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) বিস্ময়</div>
+            <div class="option">খ) দাঁড়ি</div>
+            <div class="option">গ) কমা</div>
+            <div class="option">ঘ) হাইফেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভয়, ঘৃণা, আনন্দ, দুঃখ ইত্যাদি হৃদয়াবেগ বা মনের আবেগ প্রকাশের জন্য বিস্ময়চিহ্ন ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ২০ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২০. বাক্যে বিস্ময়সূচক (!) চিহ্ন থাকলে কতক্ষণ থামতে হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) দুই সেকেন্ড</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) এক সেকেন্ড</div>
+            <div class="option">গ) তিন সেকেন্ড</div>
+            <div class="option">ঘ) চার সেকেন্ড</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিস্ময়চিহ্ন বাক্যের শেষে বসে এবং এর বিরতিকাল হলো এক সেকেন্ড।</div>
+    </div>
+
+    <!-- ২১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২১. কোনটি 'কোলন'?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ;</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) :</div>
+            <div class="option">গ) =</div>
+            <div class="option">ঘ) :-</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের মধ্যে কোলন চিহ্নের রূপ হলো ':'। উল্লেখ্য যে, বিসর্গ (ঃ) চিহ্নের সাথে এর পার্থক্য রয়েছে।</div>
+    </div>
+
+    <!-- ২২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২২. কোনটি প্রান্তিক বিরাম চিহ্ন নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) দাঁড়ি</div>
+            <div class="option">খ) প্রশ্ন চিহ্ন</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) কোলন</div>
+            <div class="option">ঘ) বিস্ময় চিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কোলন বাক্যের ভেতরে বসে, বাক্যের শেষে নয়। তাই এটি প্রান্তিক বিরাম চিহ্ন নয়।</div>
+    </div>
+
+    <!-- ২৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৩. কোন কথার দৃষ্টান্ত বা বিস্তার বোঝাতে বসে--</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ড্যাশ</div>
+            <div class="option">খ) হাইফেন</div>
+            <div class="option">গ) কমা</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের ভাব বা বিষয়ের বিস্তার বা উদাহরণ স্পষ্ট করতে ড্যাশ (—) চিহ্ন ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ২৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৪. সমাসবদ্ধ পদগুলো বিছিন্ন করে দেখানোর জন্য কোন চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাস</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) হাইফেন</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সমাসবদ্ধ পদের অংশগুলো আলাদা করে দেখানোর জন্য হাইফেন (-) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ২৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৫. দু'টি পদের সংযোগস্থলে কি বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাশ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) হাইফেন</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option">ঘ) কোলন ড্যাশ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> দুটি শব্দের সংযোগ বা মিলন বোঝাতে ছোট রেখা বা হাইফেন (-) বসে।</div>
+    </div>
+
+    <!-- ২৬ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৬. নিচের কোন বিরাম চিহ্নকে পদ সংযোগ চিহ্ন বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাস</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) হাইফেন</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> হাইফেনের কাজ হলো পদগুলোর মধ্যে সংযোগ স্থাপন করা, তাই একে পদ সংযোগ চিহ্ন বলা হয়।</div>
+    </div>
+
+    <!-- ২৭ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৭. কোন বিরামচিহ্নে বিরাম নিতে হয় না?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) হাইফেন</div>
+            <div class="option">খ) ড্যাশ</div>
+            <div class="option">গ) সেমিকোলন</div>
+            <div class="option">ঘ) কোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> হাইফেন (-) এবং লোপ চিহ্ন বা ইলেক চিহ্নে থামার কোনো প্রয়োজন নেই।</div>
+    </div>
+
+    <!-- ২৮ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৮. ইলেক বা লোপ চিহ্ন দিতে হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) বিলুপ্ত বর্ণের জন্য</div>
+            <div class="option">খ) প্রত্যক্ষ উক্তির জন্য</div>
+            <div class="option">গ) উদ্ধরণ চিহ্নের জন্য</div>
+            <div class="option">ঘ) সমাসবদ্ধ পদের জন্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কোনো শব্দের কোনো বিশেষ বর্ণ লোপ বা বিলুপ্ত করলে তার স্থানে ইলেক বা লোপ চিহ্ন (’) বসে।</div>
+    </div>
+
+    <!-- ২৯ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৯. ইলেক বা লোপচিহ্ন-এর ক্ষেত্রে বিরতিকালের পরিমাণ কোনটি হবে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) এক সেকেন্ড</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) থামার প্রয়োজন নেই</div>
+            <div class="option">গ) এক উচ্চারণে যে সময় লাগে</div>
+            <div class="option">ঘ) এক বলার দ্বিগুণ সময়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ইলেক বা লোপ চিহ্ন ব্যবহারের সময় পাঠককে কোনো বিরতি নিতে হয় না।</div>
+    </div>
+
+    <!-- ৩০ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩০. বর্জনস্থানে শব্দের উপর লেখা কমা কে বলা হয়-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) মিলেক</div>
+            <div class="option">খ) চিলেক</div>
+            <div class="option">গ) তিলেক</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ইলেক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বর্ণ বর্জন করার জায়গায় মাথার ওপর যে কমার মতো চিহ্ন দেওয়া হয় তাকে ইলেক (’) বা লোপ চিহ্ন বলে।</div>
+    </div>
+
+    <!-- ৩১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩১. উদ্ধৃতি চিহ্ন কোথায় বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যের শেষে</div>
+            <div class="option">খ) শ্লেষাত্মক বাক্যের মাঝে</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সংলাপে</div>
+            <div class="option">ঘ) প্রশ্নবোধক বাক্যে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বক্তার প্রত্যক্ষ উক্তি বা সংলাপকে বোঝাতে উদ্ধৃতি চিহ্ন ("") ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৩২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩২. 'উদ্ধৃতি চিহ্ন' কত প্রকার?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) দুই প্রকার</div>
+            <div class="option">খ) তিন প্রকার</div>
+            <div class="option">গ) চার প্রকার</div>
+            <div class="option">ঘ) পাঁচ প্রকার</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> উদ্ধৃতি চিহ্ন দুই প্রকার: একক উদ্ধৃতি চিহ্ন (‘’) এবং দ্বৈত উদ্ধৃতি চিহ্ন (“”)।</div>
+    </div>
+
+    <!-- ৩৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৩. বাংলা বাক্যের শেষে ব্যবহৃত হয়, এমন বিরাম চিহ্নের সংখ্যা---</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ৫টি</div>
+            <div class="option">খ) ৮টি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ৪টি</div>
+            <div class="option">ঘ) ২টি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের শেষে বা প্রান্তিক বিরাম চিহ্ন হিসেবে দাঁড়ি (।), প্রশ্নচিহ্ন (?), বিস্ময়চিহ্ন (!) এবং ডাবল দাঁড়ি (॥ - প্রাচীন কাব্যে ব্যবহৃত হতো) বিবেচনা করলে মোট ৪টি চিহ্ন শেষে বসতে পারে। তবে আধুনিক বাংলা ব্যাকরণ ও পিএসসি (PSC)-এর অফিশিয়াল উত্তর অনুযায়ী বাংলা বাক্যের শেষে ব্যবহৃত প্রান্তিক বিরাম চিহ্ন মোট ৩টি (দাঁড়ি, প্রশ্নচিহ্ন ও বিস্ময়চিহ্ন)। অপশনে ৩টি-র কোনো অপশন রাখা হয়নি। তাই সঠিক উত্তর ৪টিকে বিবেচনা করা হল।</div>
+    </div>
+
+    <!-- ৩৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৪. বাক্যে কোন যতি চিহ্নের প্রয়োগে থামার প্রয়োজন নেই?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) হাইফেন</div>
+            <div class="option">খ) ড্যাস</div>
+            <div class="option">গ) সেমিকোলন</div>
+            <div class="option">ঘ) কোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> হাইফেন, লোপ চিহ্ন এবং বন্ধনী চিহ্নের ক্ষেত্রে থামার প্রয়োজন হয় না।</div>
+    </div>
+
+    <!-- ৩৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৫. উদাহরণ প্রয়োগের ক্ষেত্রে সাধারণত যে বিরামচিহ্ন ব্যবহৃত হয়--</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাশ</div>
+            <div class="option">খ) সেমিকোলন</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) কোলন ড্যাশ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ব্যাকরণের প্রচলিত নিয়ম অনুযায়ী, উদাহরণ বা দৃষ্টান্ত প্রয়োগের ক্ষেত্রে সাধারণত কোলন ড্যাশ (:-) চিহ্ন ব্যবহৃত হয়। যদিও আধুনিক নিয়মে কোলন (:) ব্যবহার করা হচ্ছে, তবে বিগত সালের প্রশ্নটির অফিশিয়াল উত্তর 'কোলন ড্যাশ' হিসেবেই সংরক্ষিত।</div>
+    </div>
+
+    <!-- ৩৬ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৬. বিরাম চিহ্নের অপর নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ছেদ চিহ্ন</div>
+            <div class="option">খ) স্থির চিহ্ন</div>
+            <div class="option">গ) বিশ্রাম চিহ্ন</div>
+            <div class="option">ঘ) বিভাজন চিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিরাম চিহ্নের অপর নাম হলো ছেদ চিহ্ন বা যতি চিহ্ন।</div>
+    </div>
+
+    <!-- ৩৭ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৭. সমজাতীয় একাধিক পদ পরপর থাকলে কী চিহ্ন বসে ---</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কোলন</div>
+            <div class="option">খ) সেমিকোলন</div>
+            <div class="option">গ) হাইফেন</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) কমা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> একই জাতীয় একাধিক পদ (যেমন বিশেষ্য) পরপর থাকলে তাদের পৃথক করতে কমা (,) বসে।</div>
+    </div>
+
+    <!-- ৩৮ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৮. বক্তার প্রত্যক্ষ উক্তিকে অন্তর্ভুক্ত করার জন্য কোন বিরাম চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) উদ্ধরণ চিহ্ন</div>
+            <div class="option">গ) হাইফেন</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কারও কথা হুবহু প্রকাশ করতে তাকে উদ্ধরণ চিহ্নের ("") মধ্যে রাখতে হয়।</div>
+    </div>
+
+    <!-- ৩৯ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৯. শব্দের সংক্ষিপ্ত ব্যবহারের ক্ষেত্রে কোন বিরামচিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সেমিকোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বিন্দু</div>
+            <div class="option">গ) কমা</div>
+            <div class="option">ঘ) কোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শব্দ সংক্ষেপ করার জন্য বিন্দু বা ফুলস্টপ (.) ব্যবহার করা হয়। যেমন: ড. (ডক্টর)।</div>
+    </div>
+
+    <!-- ৪০ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪০. বাক্যের পরিসমাপ্তি বোঝাতে কোন চিহ্ন ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) দাঁড়ি</div>
+            <div class="option">গ) হাইফেন</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যের শেষ বা ইতি টানতে দাঁড়ি (।) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৪১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪১. কোন বর্ণ বিশেষের লোপ বুঝাতে কোন চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কমা</div>
+            <div class="option">খ) বন্ধনী</div>
+            <div class="option">গ) উদ্ধরণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ইলেক বা লোপ চিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বর্ণের বিলুপ্তি বোঝাতে ঊর্ধ্বকমা বা ইলেক চিহ্ন (’) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৪২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪২. যতি বা ছেদচিহ্ন বাক্যে ব্যবহৃত হয়---</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যের মধ্যে বিরতির জন্য</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বাক্যের অর্থ স্পষ্টভাবে বুঝানোর জন্য</div>
+            <div class="option">গ) বাক্যের শোভা বর্ধনের জন্য</div>
+            <div class="option">ঘ) বাক্যের অর্থ সংক্ষেপ করার জন্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> যতি বা ছেদচিহ্নের প্রধান ও মূল উদ্দেশ্য হলো বাক্যের অর্থ স্পষ্টভাবে বুঝানো। যদিও বাক্যে থামার জন্য বিরতি দেওয়া হয়, তবে সেই বিরতি ও যতিচিহ্ন ব্যবহারের চূড়ান্ত লক্ষ্য হলো বক্তব্যের ভাব, উদ্দেশ্য ও অর্থ পাঠকের কাছে সম্পূর্ণ সুস্পষ্ট এবং প্রাঞ্জল করে তোলা।</div>
+    </div>
+
+    <!-- ৪৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৩. যতি বা ছেদ চিহ্ন কোন ভাষা থেকে বাংলা ভাষায় এসেছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আরবি</div>
+            <div class="option">খ) সংস্কৃত</div>
+            <div class="option">গ) ফারসি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ইংরেজি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আধুনিক বাংলা বিরাম চিহ্ন বা যতি চিহ্নগুলো মূলত ইংরেজি ভাষা ও সাহিত্যের অনুকরণে বাংলা ভাষায় গৃহীত হয়েছে।</div>
+    </div>
+
+    <!-- ৪৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৪. কোলন ড্যাশ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) :-</div>
+            <div class="option">খ) ;</div>
+            <div class="option">গ) :</div>
+            <div class="option">ঘ) -</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কোলন এবং ড্যাশ এর মিলিত রূপ হলো কোলন ড্যাশ (:-)।</div>
+    </div>
+
+    <!-- ৪৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৫. উদ্ধরণ চিহ্নের পূর্বে খণ্ড বাক্যের শেষে বসাতে হবে-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) কমা</div>
+            <div class="option">খ) দাঁড়ি</div>
+            <div class="option">গ) সেমিকোলন</div>
+            <div class="option">ঘ) ড্যাস</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> উদ্ধরণ চিহ্নের ঠিক আগে খণ্ড বাক্যের শেষে কমা (,) বসানো নিয়ম। যেমন: মা বললেন, “ভাত খাও।”</div>
+    </div>
+
+    <!-- ৪৬ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৬. যৌগিক ও মিশ্র বাক্যে পৃথক ভাবাপন্ন দুই বা ততোধিক বাক্যের সমন্বয় বা সংযোগ বুঝাতে কোন বিরাম চিহ্ন ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ড্যাশ</div>
+            <div class="option">খ) হাইফেন</div>
+            <div class="option">গ) কোলন</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> যৌগিক বা মিশ্র বাক্যে পৃথক ভাবযুক্ত বাক্যের সংযুক্তি বোঝাতে ড্যাশ (—) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৪৭ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৭. বাক্যে সম্বোধন পদ থাকলে তার পরে কোন চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সেমিকোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) কমা</div>
+            <div class="option">গ) দাঁড়ি</div>
+            <div class="option">ঘ) ড্যাশ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সম্বোধন পদের পরে অল্প বিরতির জন্য কমা ব্যবহার করা হয়।</div>
+    </div>
+
+    <!-- ৪৮ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৮. কমার (,) বিরতিকাল কতক্ষণ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ১ বলতে যে সময় লাগে</div>
+            <div class="option">খ) ১ বলার দ্বিগুণ সময়</div>
+            <div class="option">গ) ১ সেকেন্ড</div>
+            <div class="option">ঘ) থামার প্রয়োজন নেই</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কমা বা পাদচ্ছেদের বিরতিকাল হলো 'এক' বলতে যতটুকু সময় প্রয়োজন ততটুকু।</div>
+    </div>
+
+    <!-- ৪৯ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৯. প্রথম বন্ধনী সাহিত্যে কী অর্থে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বর্ণনামূলক অর্থে</div>
+            <div class="option">খ) প্রশ্নবোধক অর্থে</div>
+            <div class="option">গ) বিরতি অর্থে</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ব্যাখ্যামূলক অর্থে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাহিত্যে কোনো পদের অতিরিক্ত ব্যাখ্যা বা অর্থ স্পষ্ট করতে প্রথম বন্ধনী () ব্যবহার করা হয়।</div>
+    </div>
+
+    <!-- ৫০ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫০. প্রাচীন যুগে কয় দাঁড়ির প্রচলন ছিল?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) এক ও দুই দাঁড়ি</div>
+            <div class="option">খ) কোনটিই নয়</div>
+            <div class="option">গ) দুই দাঁড়ি</div>
+            <div class="option">ঘ) এক দাঁড়ি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রাচীন ও মধ্যযুগের বাংলা কাব্যে এক দাঁড়ি (।) এবং পয়ার বা শ্লোকের শেষে দুই দাঁড়ি (॥) ব্যবহারের রীতি ছিল।</div>
+    </div>
+
+    <!-- ৫১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫১. চারটি বিরাম চিহ্নের মধ্যে পূর্ণচ্ছেদ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাস</div>
+            <div class="option">খ) সেমিকোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) দাঁড়ি</div>
+            <div class="option">ঘ) হাইফেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> দাঁড়ি চিহ্নকে পূর্ণচ্ছেদ বলা হয় কারণ এটি বাক্যের পূর্ণ সমাপ্তি নির্দেশ করে।</div>
+    </div>
+
+    <!-- ৫২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫২. উদাহরণ বা দৃষ্টান্ত প্রয়োগ করতে হলে কোন চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাস</div>
+            <div class="option">খ) কোলন ড্যাস</div>
+            <div class="option">গ) ইলেক</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) কোলন ড্যাস</div>
+        </div>
+    </div>
+
+    <!-- ৫৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৩. নিচের কোনটিতে বিরামচিহ্ন যথাযথভাবে ব্যবহৃত হয়নি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ডিসেম্বর ১৬, ১৯৭১</div>
+            <div class="option">খ) ২৬ মার্চ, ১৯৭১</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ঢাকা, ২১ ফেব্রুয়ারি ১৯৫২</div>
+            <div class="option">ঘ) পয়লা বৈশাখ, চৌদ্দশত সাত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> অপশন ৩-এ 'ঢাকা' এবং তারিখের মাঝখানে কমা ঠিক থাকলেও 'ফেব্রুয়ারি' ও '১৯৫২'-এর মাঝে কমা থাকা উচিত ছিল। প্রমিত নিয়ম অনুযায়ী মাস ও বছরের মাঝে কমা বসে।</div>
+    </div>
+
+    <!-- ৫৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৪. বাক্যে 'কমা' অপেক্ষা বেশি বিরতির প্রয়োজনে কী বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সেমিকোলন</div>
+            <div class="option">খ) কোলন</div>
+            <div class="option">গ) কোলন ড্যাশ</div>
+            <div class="option">ঘ) হাইফেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কমার চেয়ে বেশি বিরতির প্রয়োজন হলে সেমিকোলন (;) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৫৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৫. নামের পূর্বে ডিগ্রিসূচক পরিচয় সংযোজিত হলে সেগুলোর প্রত্যেকটির পরে কোন বিরাম চিহ্ন বসে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ড্যাস</div>
+            <div class="option">খ) কোলন</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) কমা</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ডিগ্রিসূচক উপাধিগুলো পৃথক করার জন্য কমা (,) চিহ্ন ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৫৬ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৬. জিজ্ঞাসাচিহ্নের বিরতিকাল কতক্ষণ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ১ বলার দ্বিগুণ সময়</div>
+            <div class="option">খ) ১ উচ্চারণে যে সময় লাগে</div>
+            <div class="option">গ) ১ মিনিট</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ১ সেকেন্ড</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রশ্নবোধক বা জিজ্ঞাসা চিহ্নের ক্ষেত্রে বিরতিকাল হলো ১ সেকেন্ড।</div>
+    </div>
+
+    <!-- ৫৭ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৭. একটি অপূর্ণ বাক্যের পরে অন্য একটি বাক্যের অবতারণা করতে হলে কোন চিহ্ন ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) কোলন</div>
+            <div class="option">খ) কোলন ড্যাশ</div>
+            <div class="option">গ) হাইফেন</div>
+            <div class="option">ঘ) ইলেক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> একটি পূর্ণাঙ্গ বাক্যের রেশ ধরে অন্য বাক্য শুরু করতে কোলন (:) ব্যবহৃত হয়।</div>
+    </div>
+
+    <!-- ৫৮ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৮. পাঠের বর্জনকৃত অংশ নির্দেশে ব্যবহৃত হয়-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) - চিহ্ন</div>
+            <div class="option">খ) — চিহ্ন</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ... চিহ্ন</div>
+            <div class="option">ঘ) “” চিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> লেখার কোনো অংশ বাদ দিলে বা বর্জন করলে সেখানে তিনটি বিন্দু (...) ব্যবহার করে তা বোঝানো হয়।</div>
+    </div>
+
+    <!-- ৫৯ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৯. কোনটি বিরাম চিহ্ন নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ।</div>
+            <div class="option">খ) ?</div>
+            <div class="option">গ) ;</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ঃ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিসর্গ (ঃ) একটি বর্ণ, এটি কোনো বিরাম চিহ্ন নয়।</div>
+    </div>
+
+    <!-- ৬০ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬০. 'হায় এ আমার কী হল' বাক্যটিতে পর্যায়ক্রমে বিরামচিহ্ন বসবে-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিস্ময়সূচক, প্রশ্নবোধক</div>
+            <div class="option">খ) বিস্ময়সূচক, বিস্ময়সূচক</div>
+            <div class="option">গ) কমা, বিস্ময়সূচক</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) বিস্ময়সূচক, দাঁড়ি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'হায়' শব্দের পরে বিস্ময়চিহ্ন (!) এবং বাক্যের শেষে দাঁড়ি (।) বসবে। অর্থাৎ: হায়! এ আমার কী হল।</div>
+    </div>
+
+    <!-- ৬১ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬১. বন্ধনী চিহ্ন সাহিত্যে কী অর্থে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধাতু বোঝাতে</div>
+            <div class="option">খ) অর্থমূলক</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ব্যাখ্যামূলক</div>
+            <div class="option">ঘ) উৎপন্ন বোঝাতে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বন্ধনীর প্রধান কাজ হলো কোনো পদের বাড়তি ব্যাখ্যা প্রদান করা।</div>
+    </div>
+
+    <!-- ৬২ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬২. জটিল বাক্যের অন্তর্গত প্রত্যেক খণ্ডবাক্যের পরে বসে-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কোলন</div>
+            <div class="option">খ) দাঁড়ি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) কমা</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> জটিল বাক্যের প্রতিটি আশ্রিত বা খণ্ড বাক্যের পরে কমা (,) বসিয়ে বাক্যটিকে পূর্ণ করা হয়।</div>
+    </div>
+
+    <!-- ৬৩ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৩. বাংলা সাহিত্যে দাঁড়ি, কমা, কোলন ইত্যাদির ব্যবহার সর্বপ্রথম কে করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) প্যারীচাঁদ মিত্র</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">গ) মাইকেল মধুসূদন দত্ত</div>
+            <div class="option">ঘ) বঙ্কিমচন্দ্র চট্টোপাধ্যায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ঈশ্বরচন্দ্র বিদ্যাসাগরই আধুনিক বাংলা গদ্যে বিরাম চিহ্নের সার্থক ও সুশৃঙ্খল ব্যবহার প্রবর্তন করেন।</div>
+    </div>
+
+    <!-- ৬৪ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৪. 'হাইফেন'কে বাংলায় কী বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সংকোচ চিহ্ন</div>
+            <div class="option">খ) সংক্ষেপণ চিহ্ন</div>
+            <div class="option">গ) বিয়োজক চিহ্ন</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সংযোগ চিহ্ন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> হাইফেনের কাজ শব্দ বা পদের মধ্যে সংযোগ ঘটানো, তাই একে সংযোগ চিহ্ন বলা হয়।</div>
+    </div>
+
+    <!-- ৬৫ -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৫. কোন যতিচিহ্নটি অল্প বিরতি বোঝাতে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) কমা</div>
+            <div class="option">খ) কোলন</div>
+            <div class="option">গ) হাইফেন</div>
+            <div class="option">ঘ) সেমিকোলন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সবচেয়ে কম সময়ের বিরতি বা অল্প বিরতি বোঝাতে কমা (,) ব্যবহৃত হয়।</div>
+    </div>
+
+</div>
+
+<!-- যাচাইমূলক পরীক্ষা ভিউ -->
+<div class="mcq-container hidden" id="examView">
+    <div class="exam-info-banner">
+        <div class="exam-meta">
+            <strong>যাচাইমূলক পরীক্ষা</strong> | প্রশ্ন সংখ্যা: <span id="examTotalQText">২৩</span>টি | পূর্ণমান: <span id="examFullMarkText">২৩</span><br>
+            বরাদ্দকৃত সময়: <strong id="examAllocatedMinText">৮ মিনিট</strong> | প্রতিটি ভুল উত্তরের জন্য <strong>০.৫০</strong> নম্বর কাটা যাবে।
+        </div>
+        <div class="timer-box" id="examTimerBox">
+            ⏱️ সময় বাকি: <span id="timerDisplay">০৮:০০</span>
+        </div>
+    </div>
+
+    <!-- ফলাফল সামারি (সাবমিটের পর দেখাবে) -->
+    <div class="result-summary-card hidden" id="resultSummary"></div>
+
+    <!-- পরীক্ষার প্রশ্নসমূহ -->
+    <div id="examQuestionsList"></div>
+
+    <!-- নিচে সাবমিট ও পুনরায় পরীক্ষা বাটন -->
+    <div class="exam-footer-actions">
+        <button type="button" class="submit-exam-btn" id="submitExamBtn" onclick="submitExam(false)">✅ পরীক্ষা সাবমিট করুন</button>
+        <button type="button" class="retake-exam-btn hidden" id="retakeExamBtn" onclick="startExamView()">🔄 পুনরায় পরীক্ষা দিন</button>
+    </div>
+</div>
+
+<script>
+    const toBnDigits = (val) => String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+    const formatNumberBn = (num) => {
+        const fixed = Number.isInteger(num) ? num.toString() : num.toFixed(2);
+        return toBnDigits(fixed);
+    };
+
+    const allHomeCards = Array.from(document.querySelectorAll('#homeView .mcq-card'));
+    const totalChapterQuestions = allHomeCards.length;
+
+    // নির্ধারিত ২৩টি প্রশ্নের সিরিয়াল
+    const examQuestionNumbers = [4, 5, 6, 10, 11, 17, 23, 25, 26, 33, 35, 36, 39, 42, 43, 46, 49, 50, 52, 55, 57, 58, 61];
+
+    // হোম ভিউ থেকে নির্ধারিত প্রশ্ন, অপশন, সঠিক উত্তর ও ব্যাখ্যা সংগ্রহ
+    const examQuestionsData = examQuestionNumbers.map(qNum => {
+        const card = allHomeCards[qNum - 1];
+        const rawTitle = card.querySelector('.q-title').textContent.trim();
+        const titleWithoutNum = rawTitle.replace(/^[০-৯0-9]+\.\s*/, '');
+        const optionEls = Array.from(card.querySelectorAll('.option'));
+
+        let correctIndex = 0;
+        const options = optionEls.map((el, idx) => {
+            if (el.classList.contains('correct')) {
+                correctIndex = idx;
+            }
+            const clone = el.cloneNode(true);
+            const tick = clone.querySelector('.red-tick');
+            if (tick) tick.remove();
+            return clone.textContent.trim();
+        });
+
+        const explanationEl = card.querySelector('.explanation');
+        const explanationHTML = explanationEl ? explanationEl.innerHTML : '';
+
+        return {
+            originalNum: qNum,
+            title: titleWithoutNum,
+            options,
+            correctIndex,
+            explanationHTML
+        };
+    });
+
+    // প্রতি ৬টি প্রশ্নে ২ মিনিট (পূর্ণ সংখ্যায় রূপান্তরিত: Math.round((23 / 6) * 2) = 8 মিনিট)
+    const totalExamQuestions = examQuestionsData.length;
+    const allocatedMinutes = Math.max(1, Math.round((totalExamQuestions / 6) * 2));
+
+    let userAnswers = {};
+    let isSubmitted = false;
+    let isExamActive = false;
+    let timerInterval = null;
+    let remainingSeconds = allocatedMinutes * 60;
+
+    const topBar = document.getElementById('topBar');
+    const homeView = document.getElementById('homeView');
+    const examView = document.getElementById('examView');
+    const homeNavBtn = document.getElementById('homeNavBtn');
+    const compactCountBtn = document.getElementById('compactCountBtn');
+    const examNavBtn = document.getElementById('examNavBtn');
+    const examShowingBadge = document.getElementById('examShowingBadge');
+    const headerTimerPill = document.getElementById('headerTimerPill');
+    const floatingExamHud = document.getElementById('floatingExamHud');
+    const hudQuestionCount = document.getElementById('hudQuestionCount');
+    const hudTimerText = document.getElementById('hudTimerText');
+
+    compactCountBtn.textContent = toBnDigits(totalChapterQuestions);
+    hudQuestionCount.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+    examShowingBadge.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+
+    function notifyParentHeight() {
+        try {
+            if (window.parent && window.parent !== window) {
+                const h = Math.max(
+                    document.documentElement ? document.documentElement.scrollHeight : 0,
+                    document.body ? document.body.scrollHeight : 0
+                );
+                window.parent.postMessage({ type: 'resize-frame', height: h }, '*');
+            }
+        } catch (e) {}
+    }
+
+    function scrollToTopSmooth() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        topBar.classList.remove('hide-top');
+        setTimeout(notifyParentHeight, 120);
+    }
+
+    function showHomeView() {
+        clearInterval(timerInterval);
+        isExamActive = false;
+        examView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        homeNavBtn.classList.add('active-btn');
+        examNavBtn.classList.remove('active-btn');
+        floatingExamHud.classList.add('hidden');
+        examShowingBadge.classList.add('hidden');
+        headerTimerPill.classList.add('hidden');
+        scrollToTopSmooth();
+    }
+
+    function startExamView() {
+        clearInterval(timerInterval);
+        userAnswers = {};
+        isSubmitted = false;
+        isExamActive = true;
+        remainingSeconds = allocatedMinutes * 60;
+
+        homeView.classList.add('hidden');
+        examView.classList.remove('hidden');
+        examNavBtn.classList.add('active-btn');
+        homeNavBtn.classList.remove('active-btn');
+
+        floatingExamHud.classList.remove('hidden');
+        examShowingBadge.classList.remove('hidden');
+        headerTimerPill.classList.remove('hidden');
+        examShowingBadge.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+        hudQuestionCount.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+
+        document.getElementById('examTotalQText').textContent = toBnDigits(totalExamQuestions);
+        document.getElementById('examFullMarkText').textContent = toBnDigits(totalExamQuestions);
+        document.getElementById('examAllocatedMinText').textContent = `${toBnDigits(allocatedMinutes)} মিনিট`;
+
+        const resultSummary = document.getElementById('resultSummary');
+        resultSummary.classList.add('hidden');
+        resultSummary.innerHTML = '';
+
+        document.getElementById('submitExamBtn').classList.remove('hidden');
+        document.getElementById('retakeExamBtn').classList.add('hidden');
+
+        renderExamQuestions();
+        updateTimerDisplay();
+
+        timerInterval = setInterval(() => {
+            remainingSeconds--;
+            updateTimerDisplay();
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                submitExam(true);
+            }
+        }, 1000);
+
+        scrollToTopSmooth();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+        const secs = Math.max(0, remainingSeconds) % 60;
+        const formatted = `${toBnDigits(String(mins).padStart(2, '0'))}:${toBnDigits(String(secs).padStart(2, '0'))}`;
+        document.getElementById('timerDisplay').textContent = formatted;
+        headerTimerPill.textContent = `⏱️ ${formatted}`;
+        hudTimerText.textContent = `⏱️ ${formatted}`;
+    }
+
+    function renderExamQuestions() {
+        const container = document.getElementById('examQuestionsList');
+        container.innerHTML = '';
+
+        examQuestionsData.forEach((q, idx) => {
+            const serial = toBnDigits(idx + 1);
+            const card = document.createElement('div');
+            card.className = 'mcq-card';
+            card.id = `exam-card-${idx}`;
+
+            const optionsHTML = q.options.map((optText, optIdx) => `
+                <div class="option clickable" id="exam-opt-${idx}-${optIdx}" onclick="selectOption(${idx}, ${optIdx})">
+                    <span class="radio-circle"></span>
+                    <span>${optText}</span>
+                </div>
+            `).join('');
+
+            const expPart = q.explanationHTML
+                ? `<div class="explanation hidden" id="exam-exp-${idx}">${q.explanationHTML}</div>`
+                : '';
+
+            card.innerHTML = `
+                <div class="q-header">
+                    <p class="q-title">${serial}. ${q.title}</p>
+                    <span class="status-badge hidden" id="exam-status-${idx}"></span>
+                </div>
+                <div class="options-grid">
+                    ${optionsHTML}
+                </div>
+                ${expPart}
+            `;
+
+            container.appendChild(card);
+        });
+        setTimeout(notifyParentHeight, 80);
+    }
+
+    function selectOption(qIdx, optIdx) {
+        if (isSubmitted) return;
+        userAnswers[qIdx] = optIdx;
+
+        for (let i = 0; i < 4; i++) {
+            const el = document.getElementById(`exam-opt-${qIdx}-${i}`);
+            if (el) {
+                if (i === optIdx) {
+                    el.classList.add('selected');
+                } else {
+                    el.classList.remove('selected');
+                }
+            }
+        }
+    }
+
+    function submitExam(isAutoTimeUp = false) {
+        if (isSubmitted) return;
+        isSubmitted = true;
+        isExamActive = false;
+        floatingExamHud.classList.add('hidden');
+        headerTimerPill.classList.add('hidden');
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let wrongCount = 0;
+        let skippedCount = 0;
+
+        examQuestionsData.forEach((q, idx) => {
+            const chosen = userAnswers[idx];
+            const statusBadge = document.getElementById(`exam-status-${idx}`);
+            const expBox = document.getElementById(`exam-exp-${idx}`);
+
+            statusBadge.classList.remove('hidden');
+            if (expBox) expBox.classList.remove('hidden');
+
+            for (let i = 0; i < 4; i++) {
+                const optEl = document.getElementById(`exam-opt-${idx}-${i}`);
+                optEl.classList.remove('clickable', 'selected');
+                const optText = q.options[i];
+
+                if (i === q.correctIndex) {
+                    optEl.classList.add('correct');
+                    optEl.innerHTML = `<span class="red-tick">✔</span> <span>${optText}</span>`;
+                } else if (chosen !== undefined && i === chosen && chosen !== q.correctIndex) {
+                    optEl.classList.add('wrong');
+                    optEl.innerHTML = `<span class="wrong-cross">✖</span> <span>${optText}</span>`;
+                } else {
+                    optEl.innerHTML = `<span>${optText}</span>`;
+                }
+            }
+
+            if (chosen === undefined) {
+                skippedCount++;
+                statusBadge.textContent = 'উত্তর দেওয়া হয়নি';
+                statusBadge.classList.add('status-skipped');
+            } else if (chosen === q.correctIndex) {
+                correctCount++;
+                statusBadge.textContent = 'সঠিক (+১)';
+                statusBadge.classList.add('status-correct');
+            } else {
+                wrongCount++;
+                statusBadge.textContent = 'ভুল (-০.৫০)';
+                statusBadge.classList.add('status-wrong');
+            }
+        });
+
+        const negativeMarks = wrongCount * 0.50;
+        const obtainedMarks = correctCount - negativeMarks;
+        const attemptedCount = correctCount + wrongCount;
+        const accuracyPct = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+        const correctPct = totalExamQuestions > 0 ? (correctCount / totalExamQuestions) * 100 : 0;
+        const wrongPct = totalExamQuestions > 0 ? (wrongCount / totalExamQuestions) * 100 : 0;
+        const skipPct = totalExamQuestions > 0 ? (skippedCount / totalExamQuestions) * 100 : 0;
+
+        const resultSummary = document.getElementById('resultSummary');
+        resultSummary.classList.remove('hidden');
+        resultSummary.innerHTML = `
+            <div class="result-top-row">
+                <h2>${isAutoTimeUp ? '⏰ সময় শেষ! যাচাইমূলক পরীক্ষার ফলাফল ও পূর্ণাঙ্গ সমাধান' : '📊 যাচাইমূলক পরীক্ষার ফলাফল ও পূর্ণাঙ্গ সমাধান'}</h2>
+                <span class="result-accuracy-pill">নির্ভুলতা: ${toBnDigits(accuracyPct)}%</span>
+            </div>
+            <div class="result-grid">
+                <div class="res-stat score-box">
+                    <span class="label">প্রাপ্ত নম্বর</span>
+                    <span class="val">${formatNumberBn(obtainedMarks)}/${toBnDigits(totalExamQuestions)}</span>
+                </div>
+                <div class="res-stat ok-box">
+                    <span class="label">সঠিক</span>
+                    <span class="val">${toBnDigits(correctCount)} (+${toBnDigits(correctCount)})</span>
+                </div>
+                <div class="res-stat neg-box">
+                    <span class="label">ভুল ও কাটা</span>
+                    <span class="val">${toBnDigits(wrongCount)} (-${formatNumberBn(negativeMarks)})</span>
+                </div>
+                <div class="res-stat skip-box">
+                    <span class="label">বাদ</span>
+                    <span class="val">${toBnDigits(skippedCount)}</span>
+                </div>
+            </div>
+            <div class="result-progress-track" title="সঠিক, ভুল ও বাদ পড়া প্রশ্নের অনুপাত">
+                <div class="prog-correct" style="width: ${correctPct}%;"></div>
+                <div class="prog-wrong" style="width: ${wrongPct}%;"></div>
+                <div class="prog-skip" style="width: ${skipPct}%;"></div>
+            </div>
+        `;
+
+        document.getElementById('submitExamBtn').classList.add('hidden');
+        document.getElementById('retakeExamBtn').classList.remove('hidden');
+
+        scrollToTopSmooth();
+    }
+
+    // স্ক্রল করলে উপরের হেডার লুকানো ও উপরে উঠলে দেখানো
+    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+
+    function handleScroll() {
+        const currentScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+
+        if (currentScrollY <= 50) {
+            topBar.classList.remove('hide-top');
+            lastScrollY = currentScrollY;
+            return;
+        }
+
+        const diff = currentScrollY - lastScrollY;
+        if (diff > 6) {
+            topBar.classList.add('hide-top');
+            lastScrollY = currentScrollY;
+        } else if (diff < -6) {
+            topBar.classList.remove('hide-top');
+            lastScrollY = currentScrollY;
+        }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('load', notifyParentHeight);
+</script>
+
+</body>
+</html>
