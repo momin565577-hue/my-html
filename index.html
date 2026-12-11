@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>রচনা সংকলন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f7fc;
+    --card: rgba(255, 255, 255, 0.96);
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --pink: #ec4899;
+    --pink-soft: rgba(236, 72, 153, 0.14);
+    --soft: #eef2ff;
+    --border: rgba(15, 23, 42, 0.09);
+    --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16);
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    position: relative;
+    font-family: "Noto Sans Bengali", "Kalpurush", "SolaimanLipi", "Nirmala UI", sans-serif;
+    background: linear-gradient(135deg, #eef4ff 0%, #fdf2f8 48%, #ecfdf5 100%);
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  /* Header এবং dropdown মেনু বাদে পুরো background-এ অ্যানিমেটেড ডিজাইন */
+  .animated-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      linear-gradient(-45deg, #e0ecff, #fce7f3, #e0f2fe, #dcfce7, #ede9fe);
+    background-size: 400% 400%;
+    animation: bgGradientFlow 16s ease infinite;
+  }
+
+  .animated-bg .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+    opacity: 0.65;
+    will-change: transform;
+  }
+
+  .animated-bg .orb-1 {
+    width: 340px;
+    height: 340px;
+    top: -70px;
+    left: -60px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.34), rgba(37, 99, 235, 0));
+    animation: floatOrb1 14s ease-in-out infinite alternate;
+  }
+
+  .animated-bg .orb-2 {
+    width: 380px;
+    height: 380px;
+    top: 16%;
+    right: -90px;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.32), rgba(236, 72, 153, 0));
+    animation: floatOrb2 17s ease-in-out infinite alternate;
+  }
+
+  .animated-bg .orb-3 {
+    width: 360px;
+    height: 360px;
+    bottom: -90px;
+    left: 22%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.28), rgba(16, 185, 129, 0));
+    animation: floatOrb3 19s ease-in-out infinite alternate;
+  }
+
+  .animated-bg .mesh-grid {
+    position: absolute;
+    inset: -20%;
+    background-image:
+      radial-gradient(rgba(37, 99, 235, 0.14) 1.25px, transparent 1.25px),
+      radial-gradient(rgba(236, 72, 153, 0.12) 1.25px, transparent 1.25px);
+    background-size: 44px 44px;
+    background-position: 0 0, 22px 22px;
+    opacity: 0.55;
+    animation: driftMesh 28s linear infinite;
+  }
+
+  @keyframes bgGradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes floatOrb1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(90px, 75px) scale(1.16); }
+  }
+
+  @keyframes floatOrb2 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-85px, 90px) scale(1.12); }
+  }
+
+  @keyframes floatOrb3 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(75px, -85px) scale(1.18); }
+  }
+
+  @keyframes driftMesh {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(44px, 44px); }
+  }
+
+  body.html-page .animated-bg {
+    display: none;
+  }
+
+  /* Header এবং dropdown মেনু সবসময় পরিষ্কার ও অ্যানিমেটেড ব্যাকগ্রাউন্ডের বাইরে স্থিতিশীল */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding: 12px 14px;
+    background: #f8faff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+
+  body.html-page .top {
+    display: none;
+  }
+
+  body.html-page.corner-overlay-open .top {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 95;
+  }
+
+  .top-inner {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .menu-btn {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    font-size: 1.35rem;
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+  }
+
+  .menu-btn:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .menu-btn[aria-expanded="true"] {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .home-btn {
+    flex: none;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+
+  .home-btn:hover {
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.34);
+    transform: translateY(-1px);
+  }
+
+  .home-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* HTML আউটপুট পেজে সবসময় উপরে বাম কোণে দৃশ্যমান মেনু/পেজ টগল বাটন */
+  .corner-menu-trigger {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 105;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(37, 99, 235, 0.28);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .corner-menu-trigger:hover {
+    background: var(--primary);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .corner-menu-trigger:active {
+    transform: scale(0.96);
+  }
+
+  .corner-menu-trigger.active-state {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  body.html-page .corner-menu-trigger {
+    display: inline-flex;
+  }
+
+  .search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Search বারের লেখা গোলাপী */
+  .search input {
+    width: 100%;
+    height: 46px;
+    padding: 0 40px 0 16px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--brown);
+    border: 1px solid rgba(236, 72, 153, 0.28);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    outline: none;
+    caret-color: var(--yellow);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .search input::placeholder {
+    color: red;
+    font-weight: 500;
+  }
+
+  .search input:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px var(--pink-soft);
+  }
+
+  .clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(236, 72, 153, 0.14);
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--pink);
+    cursor: pointer;
+    display: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .clear:hover {
+    background: rgba(236, 72, 153, 0.24);
+    color: #db2777;
+  }
+
+  /* ড্রপডাউন প্যানেল (সলিড/স্থিতিশীল ব্যাকগ্রাউন্ড) */
+  .panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding: 8px;
+    z-index: 70;
+  }
+
+  .panel.show {
+    display: block;
+    animation: panelFade 0.18s ease-out;
+  }
+
+  @keyframes panelFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #menu {
+    left: 0;
+    width: 52%;
+    min-width: 225px;
+  }
+
+  #menu .head {
+    padding: 8px 10px;
+    font-size: 0.92rem;
+  }
+
+  #menu .num {
+    min-width: 26px;
+    height: 26px;
+    font-size: 0.75rem;
+  }
+
+  #results {
+    left: 0;
+    right: 0;
+  }
+
+  /* অ্যাকর্ডিয়ন */
+  .item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    background: #fff;
+    transition: border-color 0.2s ease;
+  }
+
+  .item:last-child {
+    margin-bottom: 0;
+  }
+
+  .item.active {
+    border-color: rgba(37, 99, 235, 0.45);
+  }
+
+  .head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .head:hover {
+    background: rgba(37, 99, 235, 0.04);
+  }
+
+  .item.active > .head {
+    background: var(--soft);
+    color: var(--primary);
+  }
+
+  .num {
+    flex: none;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .item.active > .head .num {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .title {
+    flex: 1;
+  }
+
+  .arrow {
+    transition: transform 0.25s ease;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .active > .head .arrow {
+    transform: rotate(180deg);
+    color: var(--primary);
+  }
+
+  .body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s ease;
+  }
+
+  .open > .body {
+    grid-template-rows: 1fr;
+  }
+
+  .inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .subs {
+    padding: 4px 8px 8px;
+  }
+
+  .sub {
+    border-radius: 10px;
+    margin-top: 5px;
+    background: #f8faff;
+  }
+
+  .sub > .head {
+    font-weight: 500;
+    font-size: 0.94rem;
+    padding: 8px 10px;
+  }
+
+  .sub .num {
+    border-radius: 8px;
+    font-size: 0.78rem;
+  }
+
+  .sub.active > .head {
+    font-weight: 600;
+  }
+
+  /* সার্চ রেজাল্ট আইটেম */
+  .res {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .res:last-child {
+    margin-bottom: 0;
+  }
+
+  .res:hover {
+    border-color: var(--primary);
+    background: var(--soft);
+    transform: translateX(2px);
+  }
+
+  .res b {
+    display: block;
+    color: var(--text);
+  }
+
+  .res small {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .none {
+    text-align: center;
+    color: var(--muted);
+    padding: 18px;
+  }
+
+  /* আউটপুট এলাকা */
+  #output {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  body:not(.html-page) #output {
+    padding-bottom: 32px;
+  }
+
+  body.html-page #output {
+    padding-bottom: 0;
+  }
+
+  .page {
+    width: 100%;
+  }
+
+  body:not(.html-page) .page {
+    padding: 14px 0 24px;
+  }
+
+  body.html-page .page {
+    padding: 0;
+  }
+
+  .question,
+  .chips {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .question {
+    font-weight: 700;
+    font-size: 1.08rem;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+
+  .answer {
+    width: 100vw;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .answer-html {
+    width: 100%;
+  }
+
+  body:not(.html-page) .answer-html {
+    padding: 0 2px;
+  }
+
+  body.html-page .answer-html {
+    padding: 0;
+  }
+
+  .answer-frame {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    border: 0;
+    background: #fff;
+  }
+
+  /* হোমপেজ ডিজাইন: কেন্দ্রের স্পষ্ট শিরোনাম "জব প্রিপারেশন" */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: calc(100vh - 74px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+  }
+
+  .hero-card {
+    position: relative;
+    max-width: 680px;
+    width: 100%;
+    padding: 44px 28px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+    text-align: center;
+  }
+
+  .hero-title {
+    font-family: "Noto Sans Bengali", "Kalpurush", "SolaimanLipi", sans-serif;
+    font-size: clamp(2.1rem, 6.5vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+    background: linear-gradient(120deg, #1d4ed8, #ec4899, #2563eb);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: titleShine 6s linear infinite;
+  }
+
+  .hero-sub {
+    margin-top: 10px;
+    font-size: clamp(0.95rem, 2.5vw, 1.12rem);
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  @keyframes titleShine {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .chips {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+  <div class="animated-bg" aria-hidden="true">
+    <div class="mesh-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <button class="corner-menu-trigger" id="cornerMenuBtn" aria-label="মেনু ও হেডার টগল" aria-expanded="false">☰</button>
+
+  <header class="top" id="top">
+    <div class="top-inner">
+      <div class="bar">
+        <button class="menu-btn" id="menuBtn" aria-label="মেনু" aria-expanded="false">☰</button>
+        <div class="search">
+          <input id="q" type="search" placeholder="টপিক খুঁজুন..." autocomplete="off">
+          <button class="clear" id="clear" aria-label="মুছুন">×</button>
+        </div>
+        <button class="home-btn" id="homeBtn" aria-label="Home">🏠 Home</button>
+      </div>
+      <div class="panel" id="menu"></div>
+      <div class="panel" id="results"></div>
+    </div>
+  </header>
+
+  <main id="output">
+    <div class="hero" id="hero">
+      <div class="hero-card">
+        <h1 class="hero-title">জব প্রিপারেশন</h1>
+        <p class="hero-sub">নিয়মিত অনুশীলন ও গোছানো প্রস্তুতি</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ====== টপিক, সাব টপিক ও উত্তর এখানে নিজে লিখুন ======
+    // title = মেনুর নাম, answer = উত্তর, চাইলে সাব টপিকে q: "আপনার প্রশ্ন" যোগ করতে পারেন
+    // আলাদা HTML ফাইল দেখাতে চাইলে সাব টপিকে src: "ফাইলের-নাম.html" দিন (ফাইলটি এই ফাইলের পাশে রাখুন)
+    // নতুন টপিক/সাব টপিক চাইলে একটি ব্লক কপি করে নিচে পেস্ট করুন (কমা ভুলবেন না)
+    const topics = [
+      { title: "বাংলা", subs: [
+        { title: "যতি ও বিরাম চিহ্ন", src: "1/1.html" },
+        { title: "Cleaning", src: "1/2.html" },
+        { title: "hi", src: "1/3.html" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]},
+      { title: "", subs: [
+        { title: "", answer: "" },
+        { title: "", answer: "" },
+        { title: "", answer: "" }
+      ]}
+    ];
+    // =====================================================
+
+    const STORAGE_KEY = "rochona_last_state_v7";
+    const topBar = document.getElementById("top");
+    const menu = document.getElementById("menu");
+    const results = document.getElementById("results");
+    const output = document.getElementById("output");
+    const input = document.getElementById("q");
+    const clearBtn = document.getElementById("clear");
+    const menuBtn = document.getElementById("menuBtn");
+    const cornerMenuBtn = document.getElementById("cornerMenuBtn");
+    const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+    const make = (cls, html) => {
+      const d = document.createElement("div");
+      d.className = cls;
+      d.innerHTML = html;
+      return d;
+    };
+    const questionOf = (t, s) => s.q || "";
+
+    let currentState = { i: -1, j: -1, scrollY: 0 };
+    let cornerOverlayShown = false;
+
+    function syncCornerTriggerUI() {
+      cornerOverlayShown = document.body.classList.contains("corner-overlay-open");
+      cornerMenuBtn.setAttribute("aria-expanded", String(cornerOverlayShown));
+      cornerMenuBtn.classList.toggle("active-state", cornerOverlayShown);
+      cornerMenuBtn.textContent = cornerOverlayShown ? "✕" : "☰";
+    }
+
+    function setCornerOverlayMode(open) {
+      if (!document.body.classList.contains("html-page")) {
+        document.body.classList.remove("corner-overlay-open");
+        syncCornerTriggerUI();
+        return;
+      }
+      document.body.classList.toggle("corner-overlay-open", Boolean(open));
+      syncCornerTriggerUI();
+    }
+
+    function saveState(extra = {}) {
+      currentState = {
+        i: extra.i !== undefined ? extra.i : currentState.i,
+        j: extra.j !== undefined ? extra.j : currentState.j,
+        scrollY: extra.scrollY !== undefined ? extra.scrollY : (window.scrollY || 0)
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setHtmlMode(enabled) {
+      document.body.classList.toggle("html-page", Boolean(enabled));
+      if (!enabled) {
+        setCornerOverlayMode(false);
+      }
+    }
+
+    // ---------- মেনু তৈরি ----------
+    topics.forEach((t, i) => {
+      const item = make("item", `
+        <button class="head" aria-expanded="false">
+          <span class="num">${bn(i + 1)}</span><span class="title"></span><span class="arrow">▼</span>
+        </button>
+        <div class="body"><div class="inner"><div class="subs"></div></div></div>`);
+      item.querySelector(".title").textContent = t.title;
+      const subs = item.querySelector(".subs");
+      t.subs.forEach((s, j) => {
+        const sub = make("item sub", `
+          <button class="head">
+            <span class="num">${bn(i + 1)}.${bn(j + 1)}</span><span class="title"></span>
+          </button>`);
+        sub.dataset.i = i;
+        sub.dataset.j = j;
+        sub.querySelector(".title").textContent = s.title;
+        subs.appendChild(sub);
+      });
+      menu.appendChild(item);
+    });
+
+    // ---------- খোলা-বন্ধ ----------
+    function setState(el, on) {
+      el.classList.toggle("active", on);
+      el.classList.toggle("open", on);
+      const h = el.querySelector(":scope > .head");
+      if (h.hasAttribute("aria-expanded")) h.setAttribute("aria-expanded", on);
+    }
+    const closeAll = () => menu.querySelectorAll(".active").forEach(e => setState(e, false));
+
+    function toggleMenu(show) {
+      menu.classList.toggle("show", show);
+      menuBtn.setAttribute("aria-expanded", show);
+      if (show) results.classList.remove("show");
+    }
+    menuBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      toggleMenu(!menu.classList.contains("show"));
+    });
+
+    menu.addEventListener("click", e => {
+      const head = e.target.closest(".head");
+      if (!head) return;
+      const el = head.parentElement;
+      if (el.classList.contains("sub")) {
+        showOutput(+el.dataset.i, +el.dataset.j, 0);
+      } else {
+        const idx = Array.from(menu.children).indexOf(el.closest(".item"));
+        const wasOpen = el.classList.contains("active");
+        closeAll();
+        if (!wasOpen) {
+          setState(el, true);
+          saveState({ i: idx, j: -1, scrollY: window.scrollY || 0 });
+        }
+      }
+    });
+
+    // ---------- নিজের HTML আউটপুট যেকোনো পরিবেশে (file:// বা server) নির্ভুলভাবে দেখানো ----------
+    function syncIframeHeight(frame) {
+      if (!frame) return;
+      const minH = Math.max(window.innerHeight, 480);
+      frame.style.height = minH + "px";
+      try {
+        const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (doc && doc.body) {
+          const h = Math.max(
+            doc.documentElement ? doc.documentElement.scrollHeight : 0,
+            doc.body ? doc.body.scrollHeight : 0
+          );
+          if (h > 0) {
+            frame.style.height = Math.max(h, minH) + "px";
+          }
+        }
+      } catch (e) {}
+    }
+
+    function executeInlineScripts(container) {
+      if (!container) return;
+      const scripts = Array.from(container.querySelectorAll("script"));
+      scripts.forEach(oldScript => {
+        const newScript = document.createElement("script");
+        Array.from(oldScript.attributes).forEach(attr => {
+          newScript.setAttribute(attr.name, attr.value);
+        });
+        if (oldScript.src) {
+          newScript.src = oldScript.src;
+        } else {
+          newScript.textContent = oldScript.textContent;
+        }
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+      });
+    }
+
+    function renderHtmlFile(aEl, file, targetScrollY = 0) {
+      const frame = document.createElement("iframe");
+      frame.className = "answer-frame";
+      frame.style.height = Math.max(window.innerHeight, 480) + "px";
+
+      const onFrameReady = () => {
+        syncIframeHeight(frame);
+        if (targetScrollY > 0) {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: targetScrollY, behavior: "instant" });
+          });
+        }
+      };
+
+      frame.addEventListener("load", onFrameReady);
+
+      const isFileProtocol = window.location.protocol === "file:";
+      if (isFileProtocol) {
+        frame.src = file;
+        aEl.innerHTML = "";
+        aEl.appendChild(frame);
+        return;
+      }
+
+      const loadingBox = make("answer-html", "<p style='padding:16px'>লোড হচ্ছে...</p>");
+      aEl.innerHTML = "";
+      aEl.appendChild(loadingBox);
+
+      fetch(file)
+        .then(r => {
+          if (!r.ok) throw new Error("NOT_FOUND");
+          return r.text();
+        })
+        .then(html => {
+          aEl.innerHTML = "";
+          aEl.appendChild(frame);
+          frame.srcdoc = html;
+        })
+        .catch(() => {
+          aEl.innerHTML = "";
+          aEl.appendChild(frame);
+          frame.src = file;
+        });
+    }
+
+    // ---------- আউটপুট ----------
+    function showOutput(i, j, targetScrollY = 0) {
+      if (!topics[i]) return;
+      const t = topics[i];
+      output.innerHTML = "";
+      const page = make("page", `<p class="question"></p><div class="answer"></div>`);
+      const qEl = page.querySelector(".question");
+      const aEl = page.querySelector(".answer");
+
+      if (j >= 0 && t.subs[j]) {
+        const subItem = t.subs[j];
+        const file = subItem.src || subItem.scr;
+        const rawAnswer = subItem.answer || "";
+        const isHtmlView = Boolean(file || rawAnswer.trim());
+
+        setHtmlMode(isHtmlView);
+        saveState({ i, j, scrollY: targetScrollY });
+
+        const qText = questionOf(t, subItem);
+        if (qText && !isHtmlView) qEl.textContent = qText;
+        else qEl.remove();
+
+        if (file) {
+          renderHtmlFile(aEl, file, targetScrollY);
+        } else if (rawAnswer.trim()) {
+          const box = make("answer-html", rawAnswer);
+          aEl.appendChild(box);
+          executeInlineScripts(box);
+        }
+      } else {
+        setHtmlMode(false);
+        saveState({ i, j: -1, scrollY: targetScrollY });
+        qEl.remove();
+        const chips = make("chips", "");
+        t.subs.forEach((s, jj) => {
+          const b = document.createElement("button");
+          b.className = "res";
+          b.textContent = `${bn(i + 1)}.${bn(jj + 1)}  ${s.title}`;
+          b.onclick = () => showOutput(i, jj, 0);
+          chips.appendChild(b);
+        });
+        aEl.appendChild(chips);
+      }
+
+      output.appendChild(page);
+
+      closeAll();
+      const main = menu.children[i];
+      if (main) {
+        setState(main, true);
+        if (j >= 0 && main.querySelectorAll(".sub")[j]) {
+          setState(main.querySelectorAll(".sub")[j], true);
+        }
+      }
+
+      toggleMenu(false);
+      results.classList.remove("show");
+      window.scrollTo({ top: targetScrollY, behavior: "instant" });
+    }
+
+    // ---------- সার্চ ----------
+    const norm = s => s.toLowerCase().trim();
+    function search(query) {
+      const q = norm(query), out = [];
+      topics.forEach((t, i) => {
+        if (norm(t.title).includes(q)) out.push({ i, j: -1, title: t.title, path: "প্রধান টপিক" });
+        t.subs.forEach((s, j) => {
+          if (norm(s.title).includes(q) || norm(s.answer || "").includes(q))
+            out.push({ i, j, title: s.title, path: t.title });
+        });
+      });
+      return out;
+    }
+
+    function showResults(query) {
+      const has = query.trim().length > 0;
+      clearBtn.style.display = has ? "grid" : "none";
+      results.classList.toggle("show", has);
+      if (!has) return;
+      toggleMenu(false);
+      results.innerHTML = "";
+      const found = search(query);
+      if (!found.length) {
+        results.appendChild(make("none", "কোনো ফলাফল পাওয়া যায়নি"));
+        return;
+      }
+      found.forEach(r => {
+        const b = document.createElement("button");
+        b.className = "res";
+        b.innerHTML = "<b></b><small></small>";
+        b.querySelector("b").textContent = r.title;
+        b.querySelector("small").textContent = r.path;
+        b.onclick = () => {
+          input.value = "";
+          clearBtn.style.display = "none";
+          showOutput(r.i, r.j, 0);
+        };
+        results.appendChild(b);
+      });
+    }
+
+    input.addEventListener("input", () => showResults(input.value));
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      showResults("");
+      input.focus();
+    });
+
+    // ---------- Home বাটনে ক্লিক করলে স্লাইড বার সহ ড্রপডাউন মেনু ও শেষ কাজ পর্যন্ত দেখাবে ----------
+    const homeHTML = output.innerHTML;
+    function goHome() {
+      const saved = loadState() || currentState;
+      setHtmlMode(false);
+      output.innerHTML = homeHTML;
+      input.value = "";
+      showResults("");
+      closeAll();
+
+      if (saved && saved.i >= 0 && topics[saved.i]) {
+        const main = menu.children[saved.i];
+        if (main) {
+          setState(main, true);
+          if (saved.j >= 0 && main.querySelectorAll(".sub")[saved.j]) {
+            setState(main.querySelectorAll(".sub")[saved.j], true);
+          }
+        }
+        toggleMenu(true);
+        const y = Number(saved.scrollY) || 0;
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: y, behavior: "instant" });
+          const targetSub = (saved.j >= 0 && main) ? main.querySelectorAll(".sub")[saved.j] : main;
+          if (targetSub && menu.scrollHeight > menu.clientHeight) {
+            targetSub.scrollIntoView({ block: "nearest", behavior: "instant" });
+          }
+        });
+      } else {
+        toggleMenu(true);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    }
+
+    // ---------- ১ম ক্লিকে হেডার ও ড্রপডাউন মেনু show; ২য় ক্লিকে বর্তমান পেজ দৃশ্যমান ----------
+    function handleCornerMenuClick() {
+      const saved = loadState() || currentState;
+      const isShowingHeaderAndMenu = document.body.classList.contains("corner-overlay-open");
+
+      if (!isShowingHeaderAndMenu) {
+        setCornerOverlayMode(true);
+        closeAll();
+        if (saved && saved.i >= 0 && topics[saved.i]) {
+          const main = menu.children[saved.i];
+          if (main) {
+            setState(main, true);
+            if (saved.j >= 0 && main.querySelectorAll(".sub")[saved.j]) {
+              setState(main.querySelectorAll(".sub")[saved.j], true);
+            }
+          }
+        }
+        toggleMenu(true);
+        results.classList.remove("show");
+        requestAnimationFrame(() => {
+          const targetSub = (saved && saved.j >= 0 && saved.i >= 0 && menu.children[saved.i])
+            ? menu.children[saved.i].querySelectorAll(".sub")[saved.j]
+            : (saved && saved.i >= 0 ? menu.children[saved.i] : null);
+          if (targetSub && menu.scrollHeight > menu.clientHeight) {
+            targetSub.scrollIntoView({ block: "nearest", behavior: "instant" });
+          }
+        });
+      } else {
+        toggleMenu(false);
+        results.classList.remove("show");
+        setCornerOverlayMode(false);
+        const y = Number(saved && saved.scrollY) || (window.scrollY || 0);
+        window.scrollTo({ top: y, behavior: "instant" });
+      }
+    }
+
+    document.getElementById("homeBtn").addEventListener("click", goHome);
+    cornerMenuBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      handleCornerMenuClick();
+    });
+
+    // স্ক্রল পজিশন সংরক্ষণ
+    window.addEventListener("scroll", () => {
+      saveState({ scrollY: window.scrollY || 0 });
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      document.querySelectorAll(".answer-frame").forEach(f => syncIframeHeight(f));
+    });
+
+    // বাইরে ক্লিক করলে ড্রপডাউন বন্ধ
+    document.addEventListener("click", e => {
+      if (!topBar.contains(e.target) && e.target !== cornerMenuBtn) {
+        toggleMenu(false);
+        results.classList.remove("show");
+        if (document.body.classList.contains("corner-overlay-open")) {
+          setCornerOverlayMode(false);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
