@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভাষা ও বাংলা ভাষা MCQ & যাচাই পরীক্ষা</title>
+    <style>
+        body {
+            font-family: 'SolaimanLipi', 'Noto Sans Bengali', Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 12px;
+            padding-top: 56px;
+        }
+        /* নিচে স্ক্রল করলে সরে যাবে, উপরে উঠলেই ভেসে উঠবে */
+        .floating-top-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            padding: 4px 12px 0 12px;
+            box-sizing: border-box;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .floating-top-wrapper.hide-top {
+            transform: translateY(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .header-bar {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .header-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .nav-btn {
+            background: #ffffff;
+            color: #1e3a8a;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.15s;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .nav-btn:hover {
+            background: #e0e7ff;
+            transform: translateY(-1px);
+        }
+        .nav-btn.count-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .nav-btn.count-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        .nav-btn.exam-btn {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+        .nav-btn.exam-btn:hover {
+            background: #fbbf24;
+        }
+        .nav-btn.active-btn {
+            outline: 2px solid #93c5fd;
+        }
+        .exam-showing-badge {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .top-exam-pill {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 3px 9px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        /* পরীক্ষা চলাকালীন সর্বদা ভিজিবল স্ট্যাকড বাটন: উপরে প্রশ্ন সংখ্যা, নিচে সময় */
+        .floating-exam-hud {
+            position: fixed;
+            top: 46px;
+            right: 14px;
+            z-index: 1005;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            background: #0f172a;
+            border: 1.5px solid #ffffff;
+            border-radius: 10px;
+            padding: 5px 9px;
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28);
+            user-select: none;
+        }
+        .hud-q-count-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11.5px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            font-family: inherit;
+            cursor: default;
+        }
+        .hud-timer-btn {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-size: 12.5px;
+            font-weight: bold;
+            text-align: center;
+            white-space: nowrap;
+            font-family: inherit;
+            cursor: default;
+        }
+        .mcq-container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .mcq-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 12px 14px;
+            margin-bottom: 13px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.035);
+            transition: box-shadow 0.2s;
+        }
+        .mcq-card:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.07);
+        }
+        .q-header {
+            margin-bottom: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .q-title {
+            font-size: 15.5px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0;
+            line-height: 1.45;
+        }
+        .status-badge {
+            font-size: 13.0px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .status-correct {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+        .status-wrong {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .status-skipped {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        .option {
+            padding: 6px 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 14.0px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .option.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #14532d;
+            font-weight: bold;
+        }
+        .option.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+            font-weight: bold;
+        }
+        .option.clickable {
+            cursor: pointer;
+            user-select: none;
+        }
+        .option.clickable:hover {
+            background: #eef2ff;
+            border-color: #6366f1;
+        }
+        .option.selected {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1e3a8a;
+            font-weight: bold;
+        }
+        .red-tick {
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .wrong-cross {
+            color: #dc2626;
+            font-weight: 900;
+            font-size: 15px;
+            line-height: 1;
+        }
+        .radio-circle {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #94a3b8;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .option.selected .radio-circle {
+            border-color: #2563eb;
+            background: radial-gradient(#2563eb 45%, transparent 50%);
+        }
+        .explanation {
+            background: #eff6ff;
+            border-left: 3.5px solid #3b82f6;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #1e293b;
+            border-radius: 0 5px 5px 0;
+            line-height: 1.5;
+        }
+        .explanation strong {
+            color: #1d4ed8;
+        }
+
+        /* যাচাইমূলক পরীক্ষা প্যানেল */
+        .exam-info-banner {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #1e3a8a;
+            border-radius: 7px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+        }
+        .exam-meta {
+            font-size: 13px;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .exam-meta strong {
+            color: #1e3a8a;
+        }
+        .timer-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* কম্প্যাক্ট ও দৃষ্টিনন্দন ফলাফল কার্ড */
+        .result-summary-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1.5px solid #1e3a8a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 10px rgba(30, 58, 138, 0.1);
+        }
+        .result-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .result-summary-card h2 {
+            margin: 0;
+            color: #1e3a8a;
+            font-size: 16px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .result-accuracy-pill {
+            background: #eef2ff;
+            color: #1e3a8a;
+            border: 1px solid #c7d2fe;
+            font-size: 12.5px;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+        .res-stat {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 7px 8px;
+            text-align: center;
+            line-height: 1.25;
+        }
+        .res-stat .label {
+            font-size: 11.5px;
+            color: #64748b;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .res-stat .val {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .res-stat.score-box {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .res-stat.score-box .val {
+            color: #1d4ed8;
+            font-size: 16px;
+        }
+        .res-stat.ok-box {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .res-stat.ok-box .val {
+            color: #15803d;
+        }
+        .res-stat.neg-box {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .res-stat.neg-box .val {
+            color: #dc2626;
+        }
+        .res-stat.skip-box {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        .res-stat.skip-box .val {
+            color: #b45309;
+        }
+        .result-progress-track {
+            margin-top: 9px;
+            height: 6px;
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+        }
+        .prog-correct {
+            background: #16a34a;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        .prog-wrong {
+            background: #ef4444;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        .prog-skip {
+            background: #f59e0b;
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+        @media (max-width: 560px) {
+            .result-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .exam-footer-actions {
+            text-align: center;
+            margin: 24px 0 36px 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .submit-exam-btn {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 32px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            font-family: inherit;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .submit-exam-btn:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+        }
+        .retake-exam-btn {
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .retake-exam-btn:hover {
+            background: #1e40af;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+                padding-top: 72px;
+            }
+            .header-bar {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .nav-btn {
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            .floating-exam-hud {
+                top: 64px;
+                right: 12px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- পরীক্ষা চলাকালীন সর্বদা ভিজিবল: ঠিক উপরে প্রশ্ন সংখ্যা ও নিচে সময় -->
+<div class="floating-exam-hud hidden" id="floatingExamHud">
+    <span class="hud-q-count-btn" id="hudQuestionCount">প্রশ্ন: ২১</span>
+    <span class="hud-timer-btn" id="hudTimerText">⏱️ ০৭:০০</span>
+</div>
+
+<div class="floating-top-wrapper" id="topBar">
+    <div class="header-bar">
+        <div class="header-left">
+            <button type="button" class="nav-btn active-btn" id="homeNavBtn" style="margin-left: 22px;" onclick="showHomeView()" title="হোমে যান">  Home</button>
+            <button type="button" class="nav-btn count-btn" id="compactCountBtn" onclick="scrollToTopSmooth()" title="প্রশ্ন সংখ্যা">১১৮</button>
+            <button type="button" class="nav-btn exam-btn" id="examNavBtn" onclick="startExamView()" title="যাচাইমূলক পরীক্ষা দিন">যাচাই</button>
+        </div>
+        <div class="header-right">
+            <span class="exam-showing-badge hidden" id="examShowingBadge">প্রশ্ন: ২১</span>
+            <span class="top-exam-pill hidden" id="headerTimerPill">⏱️ ০৭:০০</span>
+        </div>
+    </div>
+</div>
+
+<!-- হোম ভিউ: প্রশ্ন ও সমাধান -->
+<div class="mcq-container" id="homeView">
+
+    <!-- 1 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১. ভাষা কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) শব্দের উচ্চারণ</div>
+            <div class="option">খ) বাক্যের উচ্চারণ</div>
+            <div class="option">গ) ধ্বনির উচ্চারণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ভাবের উচ্চারণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষ তার মনের ভাব অন্যের কাছে প্রকাশ করার জন্য কণ্ঠধ্বনির সাহায্যে যে শব্দ বা বাক্য উচ্চারণ করে থাকে, তাকে ভাষা বলে। অর্থাৎ, ভাষা মূলত মানুষের মনের ভাব প্রকাশের একটি মাধ্যম। সুতরাং সঠিক উত্তর ভাবের উচ্চারণ।</div>
+    </div>
+    <!-- 2 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২. নির্দিষ্ট পরিবেশে মানুষের বস্তু ও ভাবের প্রতীক কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ভাষা</div>
+            <div class="option">খ) শব্দ</div>
+            <div class="option">গ) ধ্বনি</div>
+            <div class="option">ঘ) বাক্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> নির্দিষ্ট পরিবেশে মানুষের বস্তু ও ভাবের প্রতীক হলো ভাষা। ভাষার মাধ্যমে মানুষ তার চারপাশের বস্তু ও অন্তরের অনুভূতি বা ভাবকে অন্যের কাছে অর্থপূর্ণভাবে রূপান্তর বা প্রকাশ করতে পারে। সুতরাং সঠিক উত্তর ভাষা।</div>
+    </div>
+    <!-- 3 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩. মনের ভাব প্রকাশের মাধ্যম কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চিত্র</div>
+            <div class="option">খ) ইঙ্গিত</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ভাষা</div>
+            <div class="option">ঘ) আচরণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষ সামাজিক জীব হওয়ায় তার মনের নানা ভাব, ইচ্ছা ও অনুভূতি অন্যের কাছে প্রকাশ করার প্রয়োজন হয়। এই প্রকাশের সবচেয়ে প্রধান এবং সর্বজনীন মাধ্যম হলো ভাষা। সুতরাং সঠিক উত্তর ভাষা।</div>
+    </div>
+    <!-- 4 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪. মানুষের মুখে উচ্চারিত অর্থবোধক ও মনোভাব প্রকাশক ধ্বনির সমষ্টিকে বলে-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বর্ণ</div>
+            <div class="option">খ) শব্দ</div>
+            <div class="option">গ) বাক্য</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষ তার কণ্ঠের সাহায্যে অর্থপূর্ণ যেসকল ধ্বনি বা ধ্বনিসমষ্টি উচ্চারণ করে নিজের মনের ভাব প্রকাশ করে, তাকে ভাষা বলা হয়। এখানে অর্থবোধকতা এবং মনোভাব প্রকাশ পাওয়া প্রধান শর্ত। সুতরাং সঠিক উত্তর ভাষা।</div>
+    </div>
+    <!-- 5 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫. ভাষার মৌলিক অংশ কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ৪টি</div>
+            <div class="option">খ) ৬টি</div>
+            <div class="option">গ) ২টি</div>
+            <div class="option">ঘ) কোনোটিই নয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> যেকোনো ভাষারই অভ্যন্তরীণ গঠনে চারটি মৌলিক অংশ বা উপাদান থাকে। এই চারটি অংশ হলো যথাক্রমে ধ্বনি, শব্দ, বাক্য এবং অর্থ। সুতরাং সঠিক উত্তর ৪টি।</div>
+    </div>
+    <!-- 6 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬. প্রত্যেক ভাষারই তিনটি মৌলিক অংশ হলো-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ধ্বনি, শব্দ, বাক্য</div>
+            <div class="option">খ) ধ্বনি, শব্দ, বর্ণ</div>
+            <div class="option">গ) শব্দ, বাক্য, সমাস</div>
+            <div class="option">ঘ) উপসর্গ, অনুসর্গ, শব্দ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভাষার প্রধান মৌলিক উপাদান চারটির মধ্যে প্রধান বা প্রথম তিনটি প্রধান রূপ হলো ধ্বনি, শব্দ এবং বাক্য। বর্ণ হলো লেখার প্রতীক এবং সমাস, উপসর্গ ও অনুসর্গ ব্যাকরণের আলোচ্য বিষয়। সুতরাং সঠিক উত্তর ধ্বনি, শব্দ, বাক্য।</div>
+    </div>
+    <!-- 7 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭. ব্যাকরণ ও ভাষার মধ্যে কোনটি আগে সৃষ্টি হয়েছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ব্যাকরণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ভাষা</div>
+            <div class="option">গ) ব্যাকরণ ও ভাষা</div>
+            <div class="option">ঘ) কোনোটিই নয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষের মুখে মুখে ভাষা আগে সৃষ্টি হয়েছে। ভাষা যখন একটি রূপ লাভ করেছে, তখন তাকে সুশৃঙ্খল ও নিয়মনীতির মধ্যে আনার জন্য পরবর্তীতে ব্যাকরণ তৈরি করা হয়েছে। তাই ভাষা আগে এবং ব্যাকরণ পরে সৃষ্টি হয়েছে। সুতরাং সঠিক উত্তর ভাষা।</div>
+    </div>
+    <!-- 8 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮. কোনটি ভাষার বৈশিষ্ট্য নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) অর্থদ্যোতকতা</div>
+            <div class="option">খ) জনসমাজে ব্যবহার যোগ্যতা</div>
+            <div class="option">গ) মানুষের কন্ঠনিঃসৃত ধ্বনি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ইশারা বা অঙ্গভঙ্গি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভাষার প্রধান বৈশিষ্ট্য হলো এটি মানুষের কণ্ঠনিঃসৃত ধ্বনি হবে, এর নির্দিষ্ট অর্থ বা অর্থদ্যোতকতা থাকবে এবং তা জনসমাজে যোগাযোগের জন্য ব্যবহৃত হবে। ইশারা বা অঙ্গভঙ্গি সংকেত মাত্র, এটি প্রচলিত ভাষার নিয়মে পড়ে না। সুতরাং সঠিক উত্তর ইশারা বা অঙ্গভঙ্গি।</div>
+    </div>
+    <!-- 9 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯. দেশ-কাল-পরিবেশভেদে কিসের পার্থক্য ঘটে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ধ্বনির</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ভাষার</div>
+            <div class="option">গ) অর্থের</div>
+            <div class="option">ঘ) শব্দের</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> স্থান বা দেশ পরিবর্তন হলে, সময়ের বিবর্তনে এবং পরিবেশের তারতম্যের কারণে ভাষার রূপ বদলে যায়। এই কারণেই পৃথিবীতে হাজারো ভাষার জন্ম হয়েছে। সুতরাং সঠিক উত্তর ভাষার।</div>
+    </div>
+    <!-- 10 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০. ধ্বনি উচ্চারণে মানব শরীরের যেসব প্রত্যঙ্গ জড়িত সেগুলোকে একত্রে কী বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) শ্বাসনালি</div>
+            <div class="option">খ) গলনালি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) বাগযন্ত্র</div>
+            <div class="option">ঘ) স্বরযন্ত্র</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ধ্বনি উৎপাদনের জন্য ফুসফুস, শ্বাসনালি, স্বরতন্ত্রী, জিব, তালু, দাঁত, ওষ্ঠ ইত্যাদি অঙ্গগুলো একত্রে কাজ করে। এই সমস্ত অঙ্গ-প্রত্যঙ্গকে সম্মিলিতভাবে বাগযন্ত্র বলা হয়। সুতরাং সঠিক উত্তর বাগযন্ত্র।</div>
+    </div>
+    <!-- 11 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১. কোন ভাষারীতির কোন ধরাবাঁধা নিয়ম নেই?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) আঞ্চলিক/উপভাষা</div>
+            <div class="option">খ) সাধুভাষা</div>
+            <div class="option">গ) চলিত ভাষা</div>
+            <div class="option">ঘ) পালি ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আঞ্চলিক ভাষা বা উপভাষা মানুষের মুখে মুখে স্বাভাবিক নিয়মে গড়ে ওঠে। এটি কোনো লিখিত ব্যাকরণের সুনির্দিষ্ট বা কঠোর ধরাবাঁধা নিয়ম মেনে চলে না, যা সাধু বা চলিত রীতির ক্ষেত্রে দেখা যায়। সুতরাং সঠিক উত্তর আঞ্চলিক/উপভাষা।</div>
+    </div>
+    <!-- 12 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১২. বাংলা ভাষায় সাধুরীতির আগমন যে ভাষা থেকে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আঞ্চলিক ভাষা</div>
+            <div class="option">খ) উর্দু ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সংস্কৃত ভাষা</div>
+            <div class="option">ঘ) হিন্দি ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা গদ্যের আদি যুগে সাধু ভাষার রূপ গঠনে তৎসম বা সংস্কৃত শব্দের প্রভাব ছিল সবচেয়ে বেশি। সংস্কৃত ভাষার শব্দভাণ্ডার ও ব্যাকরণগত কাঠামোকে আশ্রয় করেই সাধুরীতির বিকাশ ঘটেছিল। সুতরাং সঠিক উত্তর সংস্কৃত ভাষা।</div>
+    </div>
+    <!-- 13 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৩. বাংলা ভাষার উদ্ভব সম্পর্কে ড. মুহাম্মদ শহীদুল্লাহর মত হচ্ছে-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) গৌড়ীয় অপভ্রংশ</div>
+            <div class="option">খ) মাগধী অপভ্রংশ</div>
+            <div class="option">গ) গৌড় অপভ্রংশ</div>
+            <div class="option">ঘ) প্রাচীন অবহটঠ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ড. মুহাম্মদ শহীদুল্লাহর মতে, গৌড়ীয় প্রাকৃতের পরিবর্তিত রূপ গৌড়ীয় অপভ্রংশ থেকে সপ্তম শতাব্দীতে বাংলা ভাষার জন্ম হয়েছে। অন্যদিকে ড. সুনীতিকুমার চট্টোপাধ্যায়ের মতে তা মাগধী অপভ্রংশ থেকে এসেছে। সুতরাং সঠিক উত্তর গৌড়ীয় অপভ্রংশ।</div>
+    </div>
+    <!-- 14 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৪. কোনটি চলিত ভাষার বৈশিষ্ট্য নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ক্রিয়াপদের সঙ্কুচিত রূপ ব্যবহৃত হয়</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) তৎসম শব্দের প্রয়োগ বেশি</div>
+            <div class="option">গ) তদ্ভব, অর্ধতৎসম, দেশি ও বিদেশি শব্দের ব্যবহার অপেক্ষাকৃত বেশি</div>
+            <div class="option">ঘ) সর্বনামের সংক্ষিপ্ত রূপ ব্যবহৃত হয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষার প্রধান বৈশিষ্ট্য হলো এটি পরিবর্তনশীল এবং এতে তদ্ভব, দেশি ও বিদেশি শব্দের ব্যবহার বেশি হয়। তৎসম বা সংস্কৃত শব্দের অতিরিক্ত প্রয়োগ মূলত সাধু ভাষার বৈশিষ্ট্য, চলিত ভাষার নয়। সুতরাং সঠিক উত্তর তৎসম শব্দের প্রয়োগ বেশী।</div>
+    </div>
+    <!-- 15 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৫. সাধু ভাষায় কোন পদ বিশেষ রীতি মেনে চলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশেষ্য ও বিশেষণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সর্বনাম ও ক্রিয়া</div>
+            <div class="option">গ) বিশেষ্য ও ক্রিয়া</div>
+            <div class="option">ঘ) ক্রিয়া ও বিশেষণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষায় সর্বনাম ও ক্রিয়াপদ তাদের পূর্ণাঙ্গ রূপ ধারণ করে এবং একটি সুনির্দিষ্ট ও কঠোর ব্যাকরণগত নিয়ম বা বিশেষ রীতি মেনে চলে। চলিত রীতিতে এই পদগুলো সংক্ষিপ্ত আকারে ব্যবহৃত হয়। সুতরাং সঠিক উত্তর সর্বনাম ও ক্রিয়া।</div>
+    </div>
+    <!-- 16 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৬. বাংলা ভাষার উৎপত্তিকাল-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সপ্তম শতাব্দী</div>
+            <div class="option">খ) অষ্টম শতাব্দী</div>
+            <div class="option">গ) নবম শতাব্দী</div>
+            <div class="option">ঘ) দশম শতাব্দী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ড. মুহাম্মদ শহীদুল্লাহর মতে বাংলা ভাষার উৎপত্তিকাল ৬৫০ খ্রিস্টাব্দ, যা সপ্তম শতাব্দীর অন্তর্ভুক্ত। তবে ড. সুনীতিকুমার চট্টোপাধ্যায়ের মতে এটি দশম শতাব্দীর (৯৫০ খ্রিস্টাব্দ)। অধিকাংশ প্রতিযোগিতামূলক পরীক্ষায় সপ্তম শতাব্দীকেই প্রধান উত্তর ধরা হয়। সুতরাং সঠিক উত্তর সপ্তম শতাব্দী।</div>
+    </div>
+    <!-- 17 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৭. ভাষার কোন রীতি কৃত্রিমতা বর্জিত?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) চলিত রীতি</div>
+            <div class="option">খ) সাধু রীতি</div>
+            <div class="option">গ) কথ্যরীতি</div>
+            <div class="option">ঘ) কোনোটিই নয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত রীতি মানুষের প্রতিদিনের মুখের ভাষার কাছাকাছি হওয়ায় এটি অত্যন্ত সাবলীল, জীবন্ত এবং কৃত্রিমতা বর্জিত। পক্ষান্তরে, সাধু রীতি ব্যাকরণের নিয়মে আবদ্ধ এবং গুরুগম্ভীর হওয়ায় তা কৃত্রিম হিসেবে পরিচিত। সুতরাং সঠিক উত্তর চলিত রীতি।</div>
+    </div>
+    <!-- 18 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৮. বাংলা ভাষার সাধুরীতির বৈশিষ্ট্য কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশেষ্য ও সর্বনাম এক বিশেষ গঠন পদ্ধতি মেনে চলে</div>
+            <div class="option">খ) বিশেষ্য ও বিশেষণ এক বিশেষ গঠন পদ্ধতি মেনে চলে</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সর্বনাম ও ক্রিয়াপদ এক বিশেষ গঠন পদ্ধতি মেনে চলে</div>
+            <div class="option">ঘ) সর্বনাম ও বিশেষণ এক বিশেষ গঠন পদ্ধতি মেনে চলে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার প্রধান অনন্য বৈশিষ্ট্য হলো এর সর্বনাম ও ক্রিয়াপদ দীর্ঘ এবং সুনির্দিষ্ট ব্যাকরণগত রূপ বা বিশেষ গঠন পদ্ধতি অনুসরণ করে চলে। সুতরাং সঠিক উত্তর সর্বনাম ও ক্রিয়াপদ এক বিশেষ গঠন পদ্ধতি মেনে চলে।</div>
+    </div>
+    <!-- 19 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১৯. নিচের কোনটি সাধু রীতির উদাহরণ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আমি তার সাথে দেখা করলাম</div>
+            <div class="option">খ) সে গতকাল ঢাকা গিয়েছিল</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) মিনা তাহাকে দেখিয়াছে</div>
+            <div class="option">ঘ) সেদিন তারা গেল</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রদত্ত অপশনগুলোর মধ্যে 'তাহার' সর্বনাম পদের দীর্ঘ রূপ এবং 'দেখিয়াছে' ক্রিয়াপদের দীর্ঘ রূপ। সর্বনাম ও ক্রিয়াপদের এই পূর্ণ বা দীর্ঘ রূপের ব্যবহার কেবল সাধু রীতিতেই দেখা যায়। সুতরাং সঠিক উত্তর মিনা তাহাকে দেখিয়াছে।</div>
+    </div>
+    <!-- 20 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২০. নিচের কোনটি চলিত রীতির শব্দ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) তুলা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) শুকনো</div>
+            <div class="option">গ) পড়িল</div>
+            <div class="option">ঘ) সহিত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'তুলা' (চলিত রূপ তুলো), 'পড়িল' (চলিত রূপ পড়ল) এবং 'সহিত' (চলিত রূপ সাথে) হলো সাধু বা প্রমিত রূপ। অন্যদিকে 'শুকনো' শব্দটি চলিত রীতির একটি খাঁটি উদাহরণ (যার সাধু রূপ শুকনা' বা 'শুষ্ক)। সুতরাং সঠিক উত্তর শুকনো।</div>
+    </div>
+    <!-- 21 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২১. ভাষার কোন রীতি কেবলমাত্র লেখ্যরূপে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য রীতি</div>
+            <div class="option">খ) আঞ্চলিক রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সাধু রীতি</div>
+            <div class="option">ঘ) চলিত রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু রীতি কখনো মানুষের মুখের কথ্য ভাষা বা সাধারণ কথোপকথনের মাধ্যম ছিল না। এটি শুরু থেকেই কেবল সাহিত্য রচনা ও চিঠিপত্র লেখার মাধ্যম বা লেখ্যরূপ হিসেবে ব্যবহৃত হয়ে আসছে। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 22 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২২. কোন ভাষায় সাহিত্যের গাম্ভীর্য ও আভিজাত্য প্রকাশ পায়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য ভাষায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সাধু ভাষায়</div>
+            <div class="option">গ) আঞ্চলিক ভাষায়</div>
+            <div class="option">ঘ) চলিত ভাষায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষা তৎসম শব্দবহুল এবং এর গঠনশৈলী অত্যন্ত সুসংহত ও অপরিবর্তনীয়। এর এই গুরুগম্ভীর ও মার্জিত রূপের কারণে এতে সাহিত্যের গাম্ভীর্য ও আভিজাত্য প্রকাশ পায়। সুতরাং সঠিক উত্তর সাধু ভাষায়।</div>
+    </div>
+    <!-- 23 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৩. আঞ্চলিক ভাষার অপর নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্যভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) উপভাষা</div>
+            <div class="option">গ) সাধু ভাষা</div>
+            <div class="option">ঘ) চলিত ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> একটি নির্দিষ্ট ভৌগোলিক এলাকার মানুষের মুখের ভাষাকে আঞ্চলিক ভাষা বলা হয়। ভাষাবিজ্ঞানের ভাষায় এই আঞ্চলিক ভাষার অপর নাম হলো উপভাষা বা ডায়ালেক্ট। সুতরাং সঠিক উত্তর উপভাষা।</div>
+    </div>
+    <!-- 24 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৪. প্রত্যেক ভাষারই মৌলিক অংশ কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) চারটি</div>
+            <div class="option">খ) পাঁচটি</div>
+            <div class="option">গ) ছয়টি</div>
+            <div class="option">ঘ) সাতটি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> গঠনগত দিক থেকে বিশ্বের প্রত্যেকটি ভাষারই প্রধান মৌলিক অংশ বা উপাদান হলো চারটি। এই উপাদানগুলো হলো ধ্বনি, শব্দ, বাক্য এবং অর্থ। সুতরাং সঠিক উত্তর চারটি।</div>
+    </div>
+    <!-- 25 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৫. বাংলা ভাষার উৎস কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ইন্দো-এশিয়ান</div>
+            <div class="option">খ) ইন্দো-অস্ট্রেলিয়ান</div>
+            <div class="option">গ) ইন্দো-আফ্রিকান</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ইন্দো-ইউরোপীয়ান</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভাষাতাত্ত্বিকদের মতে, বাংলা ভাষার মূল আদি উৎস হলো ইন্দো-ইউরোপীয় ভাষা বংশ। এই বিশাল ভাষা বংশের একটি শাখা বিবর্তিত হতে হতে পরিশেষে বাংলা ভাষায় রূপ নিয়েছে। সুতরাং সঠিক উত্তর ইন্দো-ইউরোপীয়ান।</div>
+    </div>
+    <!-- 26 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৬. কোন ভাষারীতিতে দেশি শব্দের প্রয়োগ বেশি দেখা যায়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) আঞ্চলিক কথ্য রীতিতে</div>
+            <div class="option">খ) চলিত রীতিতে</div>
+            <div class="option">গ) সাধু রীতিতে</div>
+            <div class="option">ঘ) কোনোটিই নয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধারণ মানুষের দৈনন্দিন জীবন ও সংস্কৃতির সাথে মিশে থাকা খাঁটি দেশি শব্দগুলোর ব্যবহার তাদের নিজেদের অঞ্চলের মুখের ভাষা বা আঞ্চলিক কথ্য রীতিতে সবচেয়ে বেশি বজায় থাকে। সুতরাং সঠিক উত্তর আঞ্চলিক কথ্য রীতিতে।</div>
+    </div>
+    <!-- 27 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৭. বাংলা ভাষায় কোন রীতি সুনির্দিষ্ট ব্যাকরণের অনুসারী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত রীতি</div>
+            <div class="option">খ) কথ্য রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সাধু রীতি</div>
+            <div class="option">ঘ) আঞ্চলিক রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার পদবিন্যাস সুনিয়ন্ত্রিত এবং এটি সুনির্দিষ্ট ব্যাকরণের নিয়মকানুন কঠোরভাবে অনুসরণ করে চলে। এর রূপ বা কাঠামো সহজে পরিবর্তন করা যায় না। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 28 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৮. সাধু ও চলিত ভাষার মূল পার্থক্য কোন পদে বেশি দেখা যায়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশেষ্য ও বিশেষণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ক্রিয়া ও সর্বনাম</div>
+            <div class="option">গ) বিশেষ্য ও ক্রিয়া</div>
+            <div class="option">ঘ) বিশেষণ ও ক্রিয়া</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ও চলিত রীতির মূল পার্থক্য পরিলক্ষিত হয় ক্রিয়াপদ ও সর্বনাম পদের রূপগত পরিবর্তনের মধ্যে। যেমন সাধুর 'তাহার হস্তীটি চলিয়াছে' চলিত রীতিতে রূপ নেয় 'তার হাতিটি চলেছে' রূপে। সুতরাং সঠিক উত্তর ক্রিয়া ও সর্বনাম।</div>
+    </div>
+    <!-- 29 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">২৯. লেখ্য ভাষার রূপ দুটির নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু ও আঞ্চলিক</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সাধু ও চলিত</div>
+            <div class="option">গ) চলিত ও আঞ্চলিক</div>
+            <div class="option">ঘ) আঞ্চলিক ও আন্তর্জাতিক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা লেখার ভাষা বা লৈখিক রূপের প্রধান দুটি ধারা বা রীতি রয়েছে। এই রীতি দুটি হলো সাধু রীতি এবং চলিত রীতি। সুতরাং সঠিক উত্তর সাধু ও চলিত।</div>
+    </div>
+    <!-- 30 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩০. কোনটি চলিত ভাষার বৈশিষ্ট্য?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) লেখন নির্ভরশীলতা</div>
+            <div class="option">খ) গুরুগম্ভীর</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) কথন নির্ভরশীলতা</div>
+            <div class="option">ঘ) উপরের সবকটি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষা মূলত মানুষের মুখের স্বাভাবিক কথা বলার বা কথন রীতির ওপর ভিত্তি করে গড়ে উঠেছে এবং এটি প্রতিনিয়ত পরিবর্তনশীল ও জীবন্ত। তাই একে কথন নির্ভরশীল বলা হয়। সুতরাং সঠিক উত্তর কথন নির্ভরশীলতা।</div>
+    </div>
+    <!-- 31 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩১. ভাষার কোন রীতি নাটকের সংলাপ ও বক্তৃতার অনুপযোগী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত রীতি</div>
+            <div class="option">খ) আঞ্চলিক রীতি</div>
+            <div class="option">গ) কথ্যরীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সাধুরীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষা অত্যন্ত গুরুগম্ভীর, কৃত্রিম এবং এর ক্রিয়া ও সর্বনাম পদের রূপ দীর্ঘ হওয়ায় এটি নাটকের স্বাভাবিক সংলাপ আদান-প্রদান কিংবা তাৎক্ষণিক বক্তৃতার জন্য একেবারেই অনুপযোগী। সুতরাং সঠিক উত্তর সাধুরীতি।</div>
+    </div>
+    <!-- 32 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩২. 'একদা মরণ-সমুদ্রের বেলাভূমিতে দাঁড়াইয়া কোন এক আরবীয় সাধক বলিয়াছিলেন' এ বাক্যাংশটি কোন রীতিতে লিখিত?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সাধু রীতি</div>
+            <div class="option">গ) মিশ্র রীতি</div>
+            <div class="option">ঘ) বিদেশি রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> উদ্ধৃত বাক্যাংশটিতে 'একদা', 'দাঁড়াইয়া', 'বলিয়াছিলেন' শব্দগুলোর মধ্যে সর্বনাম বা ক্রিয়াপদের পূর্ণাঙ্গ ও তৎসম শব্দবহুল রূপ প্রকাশ পেয়েছে, যা সাধু ভাষার প্রধান লক্ষণ। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 33 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৩. বাংলা ভাষার কোন রীতির সুনির্দিষ্ট ব্যাকরণ রয়েছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য রীতির</div>
+            <div class="option">খ) আঞ্চলিক রীতির</div>
+            <div class="option">গ) লেখ্য রীতির</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সাধুরীতির</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার সাধুরীতি একটি সুনির্দিষ্ট ও সুনিয়ন্ত্রিত ব্যাকরণের নিয়ম মেনে চলে। এর কাঠামো অপরিবর্তনীয় এবং এটি নিয়মের বাইরে সহজে বিচ্যুত হয় না। সুতরাং সঠিক উত্তর সাধুরীতির।</div>
+    </div>
+    <!-- 34 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৪. সাধু ভাষা সাধারণত কোথায় অনুপযোগী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কবিতার পঙ্ক্তিতে</div>
+            <div class="option">খ) গানের কলিতে</div>
+            <div class="option">গ) গল্পের বর্ণনায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) নাটকের সংলাপে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> নাটকের সংলাপের প্রধান বৈশিষ্ট্য হলো সাবলীলতা ও স্বাভাবিকতা। সাধু ভাষার কৃত্রিমতা ও গুরুগম্ভীর ভাব সংলাপের স্বাভাবিক গতিকে নষ্ট করে দেয় বলে এটি নাটকের সংলাপে অনুপযোগী। সুতরাং সঠিক উত্তর নাটকের সংলাপে।</div>
+    </div>
+    <!-- 35 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৫. নিচের কোন বাক্যটি চলিত ভাষার ক্ষেত্রে প্রযোজ্য নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) তদ্ভব ও অর্ধ তৎসম শব্দের ব্যবহার অপেক্ষাকৃত বেশী</div>
+            <div class="option">খ) সর্বনামের পূর্ণরূপ ব্যবহার করা হয় না</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) চলিত ভাষা কৃত্রিম ও অপরিবর্তনীয়</div>
+            <div class="option">ঘ) নাটকের সংলাপ ও বক্তৃতার জন্য চলিত ভাষা অত্যন্ত উপযোগী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষা অত্যন্ত স্বাভাবিক, গতিশীল এবং পরিবর্তনশীল। এটি কৃত্রিম বা অপরিবর্তনীয় নয়; বরং সাধু ভাষাই হলো কৃত্রিম ও অপরিবর্তনীয়। তাই ৩ নম্বর বাক্যটি চলিত ভাষার ক্ষেত্রে ভুল বা প্রযোজ্য নয়। সুতরাং সঠিক উত্তর চলিত ভাষা কৃত্রিম ও অপরিবর্তনীয়।</div>
+    </div>
+    <!-- 36 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৬. 'তিনি হাঁটিতে হাঁটিতে ভাবিতেছিলেন, শুধুমাত্র মণিষী-বাক্যেই তো জীবস্মৃত যুবসমাজের কল্যাণ বহিয়া আনিতে যথেষ্ট নহে।' চলিত রীতিতে লেখা বাক্যটিতে ভুলের সংখ্যা-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাত</div>
+            <div class="option">খ) নয়</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) আট</div>
+            <div class="option">ঘ) দশ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যটিকে চলিত রীতিতে বিবেচনা করলে সাধু রীতির রূপগুলো ভুল হিসেবে গণ্য হবে। এখানে ভুল শব্দগুলো হলো: ১. হাঁটিতে, ২. হাঁটিতে (চলিতে: হাঁটতে হাঁটতে), ৩. ভাবিতেছিলেন (চলিতে: ভাবছিলেন), ৪. শুধুমাত্র ('শুধু' অথবা 'মাত্র' হবে, দুটি একসাথে বসা বাহুল্য দোষ, ১টি ভুল), ৫. মণিষী (বানান ভুল, সঠিক: মনীষী, ১টি ভুল), ৬. বহিয়া (চলিতে: বয়ে), ৭. আনিতে (চলিতে: আনতে), ৮. নহে (চলিতে: নয়)। অর্থাৎ মোট ভুল শব্দের সংখ্যা আটটি। সুতরাং সঠিক উত্তর আট।</div>
+    </div>
+    <!-- 37 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৭. সাধু ভাষা ও চলিত ভাষার পার্থক্য-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাক্যের সরল ও জটিল রূপ</div>
+            <div class="option">খ) শব্দের রূপগত ভিন্নতায়</div>
+            <div class="option">গ) তৎসম অর্ধতৎসম শব্দের ব্যবহার</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ক্রিয়াপদ ও সর্বনাম পদের রূপগত ভিন্নতায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ও চলিত ভাষার প্রধান বা মূল ব্যাকরণগত পার্থক্যটি ফুটে ওঠে ক্রিয়াপদ ও সর্বনাম পদের রূপগত পার্থক্যের মধ্যে (যেমন: করিয়াছিল থেকে করেছিল, উহারা থেকে ওরা)। সুতরাং সঠিক উত্তর ক্রিয়াপদ ও সর্বনাম পদের রূপগত ভিন্নতায়।</div>
+    </div>
+    <!-- 38 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৮. কোন ভাষারীতির পদবিন্যাস সুনিয়ন্ত্রিত ও সুনির্দিষ্ট?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত ভাষা</div>
+            <div class="option">খ) কথ্য ভাষা</div>
+            <div class="option">গ) লেখ্য ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সাধু ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার সাধু রীতির পদবিন্যাস অত্যন্ত সুনিয়ন্ত্রিত, সুনির্দিষ্ট এবং ব্যাকরণের কঠোর অনুসারী। এটি চাইলেই পরিবর্তন বা সহজে রূপান্তর করা সম্ভব নয়। সুতরাং সঠিক উত্তর সাধু ভাষা।</div>
+    </div>
+    <!-- 39 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৩৯. চলিত ভাষারীতির বৈশিষ্ট্য কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সর্বজনগ্রাহ্য, মার্জিত ও গতিশীল</div>
+            <div class="option">খ) পদবিন্যাস সুনির্দিষ্ট</div>
+            <div class="option">গ) তৎসম শব্দের আধিক্য</div>
+            <div class="option">ঘ) গুরুগম্ভীর, দুর্বোধ্য, মন্থর</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষারীতি হলো আধুনিক যুগের সর্বজনগ্রাহ্য, প্রমিত, মার্জিত এবং অত্যন্ত গতিশীল একটি রূপ। এটি সহজেই পরিবর্তনশীল ও যুগের সাথে খাপ খাইয়ে চলতে পারে। সুতরাং সঠিক উত্তর সর্বজনগ্রাহ্য, মার্জিত ও গতিশীল।</div>
+    </div>
+    <!-- 40 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪০. 'তোমাকে দেখে খুবই খুশি হলাম' এই বাক্যটি কোন ভাষারীতিতে লেখা?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) চলিত</div>
+            <div class="option">গ) আঞ্চলিক</div>
+            <div class="option">ঘ) কথ্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রদত্ত বাক্যে 'তোমাকে' সর্বনাম পদের এবং 'দেখে', 'হলাম' ক্রিয়াপদের সংক্ষিপ্ত বা চলিত রূপ ব্যবহৃত হয়েছে। তাই বাক্যটি চলিত ভাষারীতির একটি স্পষ্ট উদাহরণ। সুতরাং সঠিক উত্তর চলিত।</div>
+    </div>
+    <!-- 41 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪১. কোনটি চলিত ভাষার নিজস্ব বিশেষ বৈশিষ্ট্য?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) তৎসম শব্দবহুলতা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) তদ্ভব শব্দবহুলতা</div>
+            <div class="option">গ) প্রাচীনতা</div>
+            <div class="option">ঘ) অমার্জিতা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষার অন্যতম নিজস্ব বৈশিষ্ট্য হলো এতে তৎসম বা সংস্কৃত শব্দের পরিবর্তে তদ্ভব, দেশি ও বিদেশি শব্দের আধিক্য বা বহুলতা বেশি দেখা যায়। সুতরাং সঠিক উত্তর তদ্ভব শব্দবহুলতা।</div>
+    </div>
+    <!-- 42 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪২. 'বন্য' শব্দটির চলিত রূপ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বন্যে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) বুনো</div>
+            <div class="option">গ) বন্য</div>
+            <div class="option">ঘ) বনো</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> তৎসম বা সাধু রীতির শব্দ 'বন্য'-এর স্বাভাবিক চলিত বা তদ্ভব রূপান্তর হলো 'বুনো' (যেমন: বন্য ওল থেকে বুনো ওল)। সুতরাং সঠিক উত্তর বুনো।</div>
+    </div>
+    <!-- 43 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৩. ভাষার কোন রীতি পরিবর্তনশীল?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) চলিত রীতি</div>
+            <div class="option">গ) আঞ্চলিক রীতি</div>
+            <div class="option">ঘ) কথ্য রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত রীতি মানুষের জীবন্ত মুখের ভাষার ওপর ভিত্তি করে আবর্তিত হওয়ায় এটি কালক্রমে এবং যুগের প্রয়োজনে প্রতিনিয়ত পরিবর্তিত হয়। তাই চলিত রীতিকে পরিবর্তনশীল বলা হয়। সুতরাং সঠিক উত্তর চলিত রীতি।</div>
+    </div>
+    <!-- 44 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৪. 'পার হইয়া'- এই ক্রিয়া পদের সাধু রূপটি চলিত রূপে রূপান্তরিত করলে কী হবে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) পার হয়ে</div>
+            <div class="option">খ) পারায়ে</div>
+            <div class="option">গ) পেরিয়ে</div>
+            <div class="option">ঘ) পার হইয়ে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার অসমাপিকা ক্রিয়াপদ 'পার হইয়া'-কে প্রমিত চলিত রূপে রূপান্তর করলে তা সংকুচিত হয়ে 'পার হয়ে' রূপ লাভ করে। সুতরাং সঠিক উত্তর পার হয়ে।</div>
+    </div>
+    <!-- 45 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৫. 'উহা' কোন রীতির শব্দ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সাধু</div>
+            <div class="option">খ) চলিত</div>
+            <div class="option">গ) উভয় রীতির</div>
+            <div class="option">ঘ) আঞ্চলিক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'উহা' হলো একটি সর্বনাম পদ যার পূর্ণ রূপ এখানে প্রকাশ পেয়েছে। চলিত রীতিতে এর পরিবর্তিত সংক্ষিপ্ত রূপটি হলো 'ও'। অতএব এটি সাধু রীতির শব্দ। সুতরাং সঠিক উত্তর সাধু।</div>
+    </div>
+    <!-- 46 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৬. চলিত ভাষার পথিকৃৎ কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) মধুসূদন দত্ত</div>
+            <div class="option">খ) রবীন্দ্রনাথ ঠাকুর</div>
+            <div class="option">গ) প্যারীচাঁদ মিত্র</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) প্রমথ চৌধুরী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা সাহিত্যে চলিত ভাষাকে জনপ্রিয় ও প্রতিষ্ঠার পেছনে বীরবল ছদ্মনামের প্রমথ চৌধুরীর অবদান সবচেয়ে বেশি। তাঁর সম্পাদিত 'সবুজপত্র' (১৯১৪) পত্রিকার মাধ্যমেই চলিত রীতি সাহিত্যের মূল বাহন হয়ে ওঠে। সুতরাং সঠিক উত্তর প্রমথ চৌধুরী।</div>
+    </div>
+    <!-- 47 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৭. 'যে কথা একবার জমিয়ে বলা গিয়াছে, তাহার পর তার ফেনাইয়া ব্যাখ্যা করা চলে না।' চলতি ভাষায় এ বাক্যে ভুলের সংখ্যা কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ২</div>
+            <div class="option">খ) ৩</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) ৪</div>
+            <div class="option">ঘ) ৫</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যটিকে চলিত বা চলতি ভাষায় রূপান্তর করতে গেলে সাধু রূপগুলো ভুল হিসেবে গণ্য হবে। এখানে সাধু রূপের ভুল শব্দগুলো হলো: গিয়াছে (চলিত রূপ গেছে), তাহার (চলিত রূপ তার), তার (চলিত রূপ তা) এবং ফেনাইয়া (চলিত রূপ ফেনিয়ে)। অর্থাৎ এখানে ভুলের সংখ্যা ৪টি। সুতরাং সঠিক উত্তর ৪।</div>
+    </div>
+    <!-- 48 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৮. শিশুর ভাষা শিক্ষার প্রথম মাধ্যম কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বাবা</div>
+            <div class="option">খ) আত্নীয় স্বজন</div>
+            <div class="option">গ) শিক্ষক</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) মা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> একটি শিশু জন্মের পর সবচেয়ে বেশি সময় তার মায়ের সান্নিধ্যে কাটায় এবং মায়ের মুখ থেকেই প্রথম আওয়াজ বা কথা শুনতে শেখে। এই কারণে মায়ের ভাষাকেই শিশুর প্রথম ভাষা শিক্ষার মাধ্যম বলা হয়। সুতরাং সঠিক উত্তর মা।</div>
+    </div>
+    <!-- 49 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৪৯. কোনটি সাধুরীতির শব্দ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আজ</div>
+            <div class="option">খ) মিনতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) জল</div>
+            <div class="option">ঘ) জোসনা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'জোসনা' কোনো সাধু বা তৎসম শব্দ নয়, এটি 'জ্যোৎস্না' শব্দের একটি অশুদ্ধ বা তদ্ভব/অর্ধ-তৎসম রূপ। প্রদত্ত বিকল্পগুলোর মধ্যে 'জল' হলো খাঁটি তৎসম শব্দ, যা সাধু রীতিতে অপরিবর্তিতভাবে ব্যবহৃত হয় (চলিত রীতিতে অনেক সময় 'পানি' ব্যবহার করা হলেও জল তৎসম ও সাধুরীতিসিদ্ধ)। সুতরাং সঠিক উত্তর জল।</div>
+    </div>
+    <!-- 50 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫০. কোনটি চলিত রূপ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) তুলা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) তুলো</div>
+            <div class="option">গ) তুলি</div>
+            <div class="option">ঘ) তুলী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার শব্দ 'তুলা' যখন চলিত রীতিতে রূপান্তরিত হয়, তখন স্বরসংগতির কারণে তা 'তুলো' রূপ ধারণ করে। সুতরাং সঠিক উত্তর তুলো।</div>
+    </div>
+    <!-- 51 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫১. সাধুরীতিতে কোন পদটির দীর্ঘরূপ হয় না?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশেষ্য</div>
+            <div class="option">খ) সর্বনাম</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) অব্যয়</div>
+            <div class="option">ঘ) ক্রিয়া</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ও চলিত উভয় রীতিতেই অব্যয় পদের কোনো রূপগত পরিবর্তন হয় না, অর্থাৎ এর কোনো দীর্ঘ বা সংক্ষিপ্ত রূপান্তর নেই। সর্বনাম ও ক্রিয়াপদের দীর্ঘ রূপ হয় এবং বিশেষ্য পদেরও কিছু ক্ষেত্রে তৎসম রূপ পরিবর্তন হতে পারে। সুতরাং সঠিক উত্তর অব্যয়।</div>
+    </div>
+    <!-- 52 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫২. সাধু ও চলিত রীতিতে অভিন্নরূপে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) অব্যয়</div>
+            <div class="option">খ) সম্বোধন</div>
+            <div class="option">গ) সর্বনাম</div>
+            <div class="option">ঘ) ক্রিয়া</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> অব্যয় পদগুলো (যেমন: এবং, কিন্তু, সুতরাং, অতএব ইত্যাদি) সাধু ও চলিত উভয় ভাষারীতিতেই কোনো রকম পরিবর্তন ছাড়াই একই বা অভিন্নরূপে ব্যবহৃত হয়ে থাকে। সুতরাং সঠিক উত্তর অব্যয়।</div>
+    </div>
+    <!-- 53 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৩. 'অতঃপর বিভ্রান্তমুক্ত হয়ে রোগগ্রস্ত পিতা পুত্র সম্বন্ধে যা জানিতেন সবই খুলে বলিলেন।'-এ সাধু ভাষার বাক্যটিতে ভুলের সংখ্যা কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চার</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) পাঁচ</div>
+            <div class="option">গ) ছয়</div>
+            <div class="option">ঘ) সাত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাক্যটি সাধু ভাষায় গঠিত হওয়ায় এতে চলিত রূপের অনুপ্রবেশকে ভুল হিসেবে ধরা হবে। এখানে ভুল শব্দগুলো হলো: হয়ে (সাধু রূপ হইয়া), যা (সাধু রূপ যাহা), সবই (সাধু রূপ সমস্তই) এবং খুলে (সাধু রূপ খুলিয়া)। তবে বাক্যটিতে শুধু সাধু-চলিত মিশ্রণজনিত ভুলই নেই, বরং একটি গুরুতর শব্দগত ভুল আছে। শব্দটা হবে 'বিভ্রান্তিযুক্ত' অথবা 'ভ্রমমুক্ত'। 'বিভ্রান্তমুক্ত' বলে কোনো শুদ্ধ শব্দ ব্যাকরণে নেই। তাই এই বাক্যে মোট ভুলের সংখ্যা ৫টি। সুতরাং সঠিক উত্তর পাঁচ।</div>
+    </div>
+    <!-- 54 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৪. কোন ভাষা-রীতিতে এ প্রশ্ন লেখা হয়েছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) চলিত রীতি</div>
+            <div class="option">গ) মিশ্র রীতি</div>
+            <div class="option">ঘ) লৌকিক রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মূল প্রশ্নটির বাক্য বা নির্দেশনা লক্ষ্য করলে দেখা যায়, এখানে 'হয়েছে', 'লেখা' ইত্যাদি পদে চলিত রীতির ক্রিয়া ও সর্বনাম ব্যবহৃত হয়েছে। অতএব প্রশ্নটি চলিত রীতিতে লেখা। সুতরাং সঠিক উত্তর চলিত রীতি।</div>
+    </div>
+    <!-- 55 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৫. 'পূর্বেই' শব্দটির চলিত রূপ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) পূর্ব</div>
+            <div class="option">খ) পূব</div>
+            <div class="option">গ) পূর্বে</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) আগেই</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার তৎসম শব্দ বা পদ 'পূর্বেই'-এর সহজ, স্বাভাবিক এবং বহুল ব্যবহৃত চলিত রূপান্তর হলো 'আগেই'। সুতরাং সঠিক উত্তর আগেই।</div>
+    </div>
+    <!-- 56 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৬. বাংলা ভাষার প্রধান দুইটি রূপ কী কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) লেখ্য ও আঞ্চলিক</div>
+            <div class="option">খ) আঞ্চলিক ও সর্বজনীন</div>
+            <div class="option">গ) কথ্য ও আঞ্চলিক</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) মৌখিক ও লৈখিক</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার ব্যবহারের ওপর ভিত্তি করে একে প্রধানত দুটি রূপে ভাগ করা হয়; একটি হলো মুখের ভাষা বা মৌখিক রূপ এবং অন্যটি হলো লেখার ভাষা বা লৈখিক রূপ। সুতরাং সঠিক উত্তর মৌখিক ও লৈখিক।</div>
+    </div>
+    <!-- 57 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৭. বাংলা ভাষার মৌলিক রূপ কয়টি/ বাংলা ভাষারীতির কয়টি রূপ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ২</div>
+            <div class="option">খ) ৩</div>
+            <div class="option">গ) ৪</div>
+            <div class="option">ঘ) ৬</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার ব্যবহারের প্রধান মৌলিক রূপ বা ধারা দুটি-একটি মৌখিক (কথ্য) রূপ এবং অপরটি লৈখিক (লেখ্য) রূপ। সুতরাং সঠিক উত্তর ২।</div>
+    </div>
+    <!-- 58 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৮. ভাষার মৌলিক রীতি কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বক্তৃতার রীতি</div>
+            <div class="option">খ) লেখার রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) কথা বলার রীতি</div>
+            <div class="option">ঘ) লেখার ও বলার রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষ সমাজবদ্ধ হওয়ার পর থেকে লেখার প্রণালী আবিষ্কারের বহু পূর্বেই মুখের কথার সাহায্যে মনের ভাব প্রকাশ করত। তাই মানুষের স্বাভাবিক কথা বলার রীতিটিই ভাষার আদি ও মৌলিক রীতি। সুতরাং সঠিক উত্তর কথা বলার রীতি।</div>
+    </div>
+    <!-- 59 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৫৯. সাধু ও চলিত রীতি বাংলা ভাষার কোনরূপে বিদ্যমান?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আঞ্চলিক</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) লেখ্য</div>
+            <div class="option">গ) উপভাষা</div>
+            <div class="option">ঘ) কথ্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু এবং চলিত এই বিভাজনটি মূলত বাংলা লেখার ভাষা বা লৈখিক রূপের ক্ষেত্রে প্রযোজ্য। মুখের স্বাভাবিক আঞ্চলিক ভাষার ক্ষেত্রে এই সাহিত্যিক শ্রেণিবিভাগ চলে না। সুতরাং সঠিক উত্তর লেখ্য।</div>
+    </div>
+    <!-- 60 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬০. কোনটি চলিত ভাষার বৈশিষ্ট্য?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) গাম্ভীর্য</div>
+            <div class="option">খ) ব্যাকরণ অনুসরণ করে চলে</div>
+            <div class="option">গ) তৎসম শব্দের বহুল ব্যবহার</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) প্রমিত উচ্চারণ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষার প্রধান একটি বৈশিষ্ট্য হলো এর মার্জিত বা সর্বজনগ্রাহ্য প্রমিত উচ্চারণ ব্যবস্থা, যা সর্বস্তরের মানুষের কাছে সহজে বোধগম্য ও গ্রহণযোগ্য হয়। সুতরাং সঠিক উত্তর প্রমিত উচ্চারণ।</div>
+    </div>
+    <!-- 61 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬১. উপভাষা কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাহিত্যের ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) অঞ্চল বিশেষের মানুষের মুখের ভাষা</div>
+            <div class="option">গ) পাঠ্যপুস্তকের ভাষা</div>
+            <div class="option">ঘ) লেখ্য ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কোনো ভাষাভাষী জনগোষ্ঠীর অন্তর্গত অঞ্চল বিশেষের মানুষের মুখের ভাষাকে উপভাষা বলা হয়। এটি নির্দিষ্ট ভৌগোলিক সীমানায় সীমাবদ্ধ থাকে। সুতরাং সঠিক উত্তর অঞ্চল বিশেষের মানুষের মুখের ভাষা।</div>
+    </div>
+    <!-- 62 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬২. বিভিন্ন অঞ্চলের মুখের ভাষাকে কী বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত ভাষা</div>
+            <div class="option">খ) সাধু ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) উপভাষা</div>
+            <div class="option">ঘ) মিশ্র ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভৌগোলিক ব্যবধানের কারণে এক অঞ্চলের মানুষের মুখের ভাষার সাথে অন্য অঞ্চলের ভাষার যে বৈচিত্র্য দেখা যায়, তাকে উপভাষা বা আঞ্চলিক ভাষা বলা হয়। সুতরাং সঠিক উত্তর উপভাষা।</div>
+    </div>
+    <!-- 63 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৩. চলিত ভাষারীতির ক্ষেত্রে কোন বৈশিষ্ট্য প্রযোজ্য?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আভিজাত্যের অধিকারী</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) পরিবর্তনশীল</div>
+            <div class="option">গ) গুরুগম্ভীর</div>
+            <div class="option">ঘ) অপরিবর্তনীয়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষারীতি সময়ের সাথে সাথে পরিবর্তিত হয়, যা একে জীবন্ত ও গতিশীল রাখে। এর বিপরীতে সাধু রীতি অপরিবর্তনশীল ও গুরুগম্ভীর। সুতরাং সঠিক উত্তর পরিবর্তনশীল।</div>
+    </div>
+    <!-- 64 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৪. তৎসম শব্দের ব্যবহার কোন রীতিতে বেশি হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সাধু রীতি</div>
+            <div class="option">গ) মিশ্র রীতি</div>
+            <div class="option">ঘ) আঞ্চলিক রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার সাধু রীতিতে তৎসম অর্থাৎ সংস্কৃত শব্দের প্রয়োগ সবচেয়ে বেশি দেখা যায়। এর পদবিন্যাস সুনির্দিষ্ট ও ব্যাকরণ অনুসারী। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 65 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৫. নিচের কোন শব্দটি সাধু ভাষায় ব্যবহারের উপযোগী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) শুকনো</div>
+            <div class="option">খ) সাথে</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) জুতা</div>
+            <div class="option">ঘ) বুনো</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রদত্ত অপশনগুলোর মধ্যে 'জুতা' হলো তৎসম বা তদ্ভব ভিত্তিক রূপ যা সাধু ভাষায় ব্যবহৃত হয়, এবং এর চলিত রূপ হলো 'জুতো'। বাকি শব্দগুলো চলিত রূপের। সুতরাং সঠিক উত্তর জুতা।</div>
+    </div>
+    <!-- 66 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৬. বিশুদ্ধ চলিত ভাষা কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সামনে একটা বাঁশ বাগান পড়ল।</div>
+            <div class="option">খ) সামনে একটি বাঁশ বাগান পড়ল।</div>
+            <div class="option">গ) সামনে একটা বাঁশ বাগান পড়িল।</div>
+            <div class="option">ঘ) সম্মুখে একটা বাঁশ বাগান পড়ল।</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> শুদ্ধ চলিত রীতিতে সর্বনাম ও ক্রিয়াপদের সংক্ষিপ্ত রূপ ব্যবহৃত হয়। প্রথম অপশনে 'একটা', 'বাগান' এবং 'পড়ল' সম্পূর্ণ চলিত রীতির অনুসারী হওয়ায় এটিই বিশুদ্ধ চলিত বাক্য। সুতরাং সঠিক উত্তর সামনে একটা বাঁশ বাগান পড়ল।</div>
+    </div>
+    <!-- 67 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৭. ‘লিখিতেছিলেন’ শব্দটির চলিত রূপ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) লিখতেছিলেন</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) লিখছিলেন</div>
+            <div class="option">গ) লেখিছিলেন</div>
+            <div class="option">ঘ) লিখছিলাম</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার ঘটমান অতীত কালের ক্রিয়াপদ 'লিখিতেছিলেন'-এর প্রমিত চলিত রূপ হয় 'লিখছিলেন'। সুতরাং সঠিক উত্তর লিখছিলেন।</div>
+    </div>
+    <!-- 68 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৮. ‘দেখিয়া’ শব্দের চলিত রূপ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) দেখে</div>
+            <div class="option">খ) দেখিল</div>
+            <div class="option">গ) দেখিয়াছি</div>
+            <div class="option">ঘ) দেখাইয়া</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার অসমাপিকা ক্রিয়াপদ 'দেখিয়া'-এর সংক্ষিপ্ত বা চলিত রূপ হলো 'দেখে'। সুতরাং সঠিক উত্তর দেখে।</div>
+    </div>
+    <!-- 69 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৬৯. লোকজ শব্দ ‘দইয়ল’ এর প্রমিত রূপ হলো-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) দেওয়াল</div>
+            <div class="option">খ) দয়াল</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) দোয়েল</div>
+            <div class="option">ঘ) দইওয়ালা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আঞ্চলিক বা লোকজ শব্দ 'দইয়ল' বলতে আমাদের জাতীয় পাখি 'দোয়েল'-কে বোঝানো হয়, যা এর প্রমিত রূপ। সুতরাং সঠিক উত্তর দোয়েল।</div>
+    </div>
+    <!-- 70 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭০. ‘ভাঙ্গাইত’ এই সাধু ক্রিয়াপদের চলিত রূপ কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ভাঙ্গত</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ভাঙতো</div>
+            <div class="option">গ) ভাঙেতা</div>
+            <div class="option">ঘ) ভাঙ্গিত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আধুনিক বাংলা বানানের নিয়ম অনুযায়ী, তৎসম ছাড়া অন্য সকল শব্দের (দেশি, বিদেশি, তদ্ভব) ক্ষেত্রে ক্ষীয়মাণ 'ঙ' এর স্থলে 'ঙ্গ' লেখা ভুল। 'ভাঙা' বা 'ভাঙতো' খাঁটি বাংলা ক্রিয়াপদ হওয়ায় এতে 'ঙ্গ' ব্যবহার না করে 'ঙ' ব্যবহার করতে হবে। ব্যাকরণগত নিয়ম অনুযায়ী 'ভাঙ্গতো' ভুল এবং 'ভাঙতো' সঠিক উত্তর।</div>
+    </div>
+    <!-- 71 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭১. বাংলা সাধু ভাষা বলতে বোঝায়—</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু পুরুষদের ব্যবহৃত ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) তৎসম শব্দবহুল ভাষা রীতি</div>
+            <div class="option">গ) কবিতা রচনার ভাষা</div>
+            <div class="option">ঘ) প্রবন্ধ রচনার ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষা হলো বাংলা ভাষার এমন একটি প্রমিত লিখিত রূপ যা তৎসম বা সংস্কৃত শব্দবহুল এবং যার ক্রিয়াপদ ও সর্বনামের রূপ সুনির্দিষ্ট। সুতরাং সঠিক উত্তর তৎসম শব্দবহুল ভাষা রীতি।</div>
+    </div>
+    <!-- 72 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭২. সাধু ভাষায় কোন শব্দের প্রাধান্য বেশি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) দেশি</div>
+            <div class="option">খ) বিদেশি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) তৎসম</div>
+            <div class="option">ঘ) তদ্ভব</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার প্রধান বৈশিষ্ট্যই হলো এতে তৎসম বা সংস্কৃত শব্দের আধিক্য ও প্রাধান্য বেশি থাকে। সুতরাং সঠিক উত্তর তৎসম।</div>
+    </div>
+    <!-- 73 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৩. সাধু ভাষার বৈশিষ্ট্য কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) গুরুচণ্ডাল</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) গুরুগম্ভীর</div>
+            <div class="option">গ) অবোধ্য</div>
+            <div class="option">ঘ) দুর্বোধ্য</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার অন্যতম প্রধান বৈচিত্রময় বা কাঠামোগত বৈশিষ্ট্য হলো এটি অত্যন্ত আভিজাত্যপূর্ণ ও গুরুগম্ভীর। সুতরাং সঠিক উত্তর গুরুগম্ভীর।</div>
+    </div>
+    <!-- 74 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৪. নাটকের সংলাপে উপযোগী ভাষার কোন রীতি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) চলিত</div>
+            <div class="option">গ) আঞ্চলিক</div>
+            <div class="option">ঘ) মিশ্র</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> নাটকের সংলাপ ও বক্তৃতার জন্য চলিত রীতি সবচেয়ে বেশি উপযোগী, কারণ এটি সহজবোধ্য, জীবন্ত এবং মানুষের দৈনন্দিন কথ্য রূপের কাছাকাছি। সুতরাং সঠিক উত্তর চলিত।</div>
+    </div>
+    <!-- 75 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৫. ক্রিয়া, সর্বনাম ও অনুসর্গের পূর্ণরূপ ব্যবহৃত হয়—</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত ভাষারীতিতে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সাধু ভাষারীতিতে</div>
+            <div class="option">গ) সমাজ উপভাষায়</div>
+            <div class="option">ঘ) আঞ্চলিক উপভাষায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষারীতিতে ক্রিয়াপদ (যেমন: খাইতেছিল), সর্বনাম পদ (যেমন: তাহারা) এবং অনুসর্গ (যেমন: হইতে) তাদের পূর্ণরূপে বসে। সুতরাং সঠিক উত্তর সাধু ভাষারীতিতে।</div>
+    </div>
+    <!-- 76 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৬. সাধু ভাষা ও চলিত ভাষার পার্থক্য-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) তৎসম ও তদ্ভব শব্দের ব্যবহার</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ক্রিয়াপদ ও সর্বনাম পদের রূপে</div>
+            <div class="option">গ) শব্দের কথ্য ও লেখ্য রূপে</div>
+            <div class="option">ঘ) বাক্যের সরলতা ও জটিলতায়</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ও চলিত ভাষার প্রধান ব্যাকরণগত পার্থক্য পরিলক্ষিত হয় ক্রিয়াপদ ও সর্বনাম পদের রূপের সংক্ষিপ্ত ও পূর্ণ ব্যবহারের ওপর ভিত্তি করে। সুতরাং সঠিক উত্তর ক্রিয়াপদ ও সর্বনাম পদের রূপে।</div>
+    </div>
+    <!-- 77 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৭. চলিত ভাষার নিম্নের কোনটির রূপ সংক্ষিপ্ত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) অনুসর্গ</div>
+            <div class="option">খ) বিশেষ্য</div>
+            <div class="option">গ) অব্যয়</div>
+            <div class="option">ঘ) উপসর্গ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষারীতিতে ক্রিয়াপদ ও সর্বনাম পদের পাশাপাশি অনুসর্গের রূপও সংক্ষিপ্ত হয় (যেমন: সাধুর 'হইতে' চলিত রীতিতে 'হতে' হয়)। সুতরাং সঠিক উত্তর অনুসর্গ।</div>
+    </div>
+    <!-- 78 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৮. বুনো কোন ভাষারীতির শব্দ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু ভাষা</div>
+            <div class="option">খ) কথ্য ভাষা</div>
+            <div class="option">গ) আঞ্চলিক ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) চলিত ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'বুনো' শব্দটি বাংলা চলিত ভাষারীতির একটি উদাহরণ, যার সাধু রূপ হলো 'বন্য'। সুতরাং সঠিক উত্তর চলিত ভাষা।</div>
+    </div>
+    <!-- 79 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৭৯. “চকিত হইয়া” শব্দটির চলিত রূপ-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) চকিত হয়ে</div>
+            <div class="option">খ) চকিত হইয়া</div>
+            <div class="option">গ) চকিতে</div>
+            <div class="option">ঘ) চমকে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষার অসমাপিকা ক্রিয়া 'হইয়া' চলিত রীতিতে রূপান্তরিত হয়ে 'হয়ে' হয়। তাই 'চকিত হইয়া'-এর চলিত রূপ 'চকিত হয়ে'। সুতরাং সঠিক উত্তর চকিত হয়ে।</div>
+    </div>
+    <!-- 80 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮০. “ছড়ালে” এর সাধু রূপ—</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ছড়াইলে</div>
+            <div class="option">খ) ব্যাপ্তিলে</div>
+            <div class="option">গ) ব্যাপ্ত হইলে</div>
+            <div class="option">ঘ) ছড়াইয়া দিলে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষার ক্রিয়াপদ 'ছড়ালে'-এর পূর্ণ বা সাধু রূপ হলো 'ছড়াইলে'। সুতরাং সঠিক উত্তর ছড়াইলে।</div>
+    </div>
+    <!-- 81 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮১. ‘জুতো’ শব্দটি কোন ভাষারীতির?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) চলিত</div>
+            <div class="option">গ) কোল</div>
+            <div class="option">ঘ) প্রাকৃত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'জুতো' শব্দটি চলিত ভাষারীতির রূপ, যার পূর্ণ বা সাধু রূপ হলো 'জুতা'। সুতরাং সঠিক উত্তর চলিত।</div>
+    </div>
+    <!-- 82 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮২. ‘মোগো’ আঞ্চলিক রূপের শিষ্ট পদ্যরূপ-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আমাদিগের</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) মোদের</div>
+            <div class="option">গ) আমরা</div>
+            <div class="option">ঘ) আমাদের</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বরিশাল অঞ্চলের আঞ্চলিক শব্দ 'মোগো'-এর শিষ্ট পদ্য বা কাব্যিক রূপ হলো 'মোদের' এবং সাধারণ প্রমিত রূপ হলো 'আমাদের'। সুতরাং সঠিক উত্তর মোদের।</div>
+    </div>
+    <!-- 83 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৩. সাধু ভাষার ‘ঙ্গ’ এর স্থলে চলিত ভাষায় কোন কোমল রূপ ব্যবহার হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ং</div>
+            <div class="option">খ) ঙ</div>
+            <div class="option">গ) গ</div>
+            <div class="option">ঘ) ঞ</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষায় ব্যবহৃত যুক্তব্যঞ্জন 'ঙ্গ' (যেমন: ভাঙ্গিয়া) অনেক সময় চলিত ভাষায় বা আধুনিক বানানে অনুস্বার 'ং' (যেমন: ভেঙে) রূপে পরিবর্তিত হয়। সুতরাং সঠিক উত্তর ং।</div>
+    </div>
+    <!-- 84 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৪. অদ্য শব্দটি কোন ভাষারীতির উদাহরণ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সাধু</div>
+            <div class="option">গ) প্রাকৃত</div>
+            <div class="option">ঘ) কোল</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'অদ্য' একটি তৎসম শব্দ যা সাধু ভাষারীতিতে ব্যবহৃত হয়। এর চলিত রূপ হলো 'আজ'। সুতরাং সঠিক উত্তর সাধু।</div>
+    </div>
+    <!-- 85 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৫. কোন বাক্যটিতে সাধু ও চলিত রীতির মিশ্রণ ঘটেছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) পাখি সব করে রব</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) অতঃপর তারা চলিয়া গেল</div>
+            <div class="option">গ) ধূমপান স্বাস্থ্যের জন্য ক্ষতিকর</div>
+            <div class="option">ঘ) উদ্ভিদের প্রাণ আছে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> দ্বিতীয় বাক্যে 'তারা' হলো চলিত রূপের সর্বনাম এবং 'চলিয়া গেল' হলো সাধু রূপের ক্রিয়াপদ। একই বাক্যে সাধু ও চলিত রীতির এই একত্র অবস্থানকে গুরুচণ্ডালী দোষ বা মিশ্রণ বলা হয়। সুতরাং সঠিক উত্তর অতঃপর তারা চলিয়া গেল।</div>
+    </div>
+    <!-- 86 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৬. সাধু ভাষায় কোন বাক্যটি শুদ্ধ?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) এখানে সে ফিরে আসে নি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সে আসিবে বলিয়া ভরসা ও করিতেছি না</div>
+            <div class="option">গ) তিনি মূর্ছিত হয়ে পড়েছেন</div>
+            <div class="option">ঘ) তুমি তার কথা বিশ্বাস করো না।</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> দ্বিতীয় বাক্যে সর্বনাম পদ 'সে' এবং ক্রিয়াপদ 'আসিবে', 'করিতেছি' সম্পূর্ণরূপে সাধু রীতির ব্যাকরণ মেনে সুনির্দিষ্টভাবে ব্যবহৃত হয়েছে। সুতরাং সঠিক উত্তর সে আসিবে বলিয়া ভরসা ও করিতেছি না।</div>
+    </div>
+    <!-- 87 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৭. কোন বাক্যটি প্রমিত চলিত রীতিতে লেখা হয়েছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) খেয়ে দেয়ে শুয়ে পড়লাম</div>
+            <div class="option">খ) খাইয়া দাইয়া শুইয়া পড়িলাম</div>
+            <div class="option">গ) খাইয়া দাইয়া শুয়ে পড়লাম</div>
+            <div class="option">ঘ) খেয়ে দেয়ে শুইয়া পড়লাম</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রথম বাক্যের 'খেয়ে', 'দেয়ে', 'শুয়ে' এবং 'পড়লাম' সবগুলো পদই সম্পূর্ণরূপে চলিত রীতির নিয়ম মেনে গঠিত হয়েছে এবং কোনো মিশ্রণ ঘটেনি। সুতরাং সঠিক উত্তর খেয়ে দেয়ে শুয়ে পড়লাম।</div>
+    </div>
+    <!-- 88 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৮. মানুষের দেহের যে সব অঙ্গ-প্রত্যঙ্গ ধ্বনি তৈরিতে সহায়তা করে তাকে কী বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) বাক প্রত্যঙ্গ</div>
+            <div class="option">খ) অঙ্গধ্বনি</div>
+            <div class="option">গ) স্বরতন্ত্রী</div>
+            <div class="option">ঘ) নাসিকাতন্ত্র</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ফুসফুস থেকে শুরু করে ঠোঁট পর্যন্ত যেসব অঙ্গ মানুষের কথা বলতে বা ধ্বনি উচ্চারণে সাহায্য করে, সেগুলোকে সম্মিলিতভাবে বাক-প্রত্যঙ্গ বা বাগযন্ত্র বলা হয়। সুতরাং সঠিক উত্তর বাক প্রত্যঙ্গ।</div>
+    </div>
+    <!-- 89 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৮৯. ব্যবহারকারীর সংখ্যা বিবেচনায় বাংলা ভাষা বিশ্বের কততম প্রধান ভাষা?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ষষ্ঠ</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) সপ্তম</div>
+            <div class="option">গ) চতুর্থ</div>
+            <div class="option">ঘ) পঞ্চম</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ২০২৩-২০২৬ সালের এথনোলগ (Ethnologue) এবং আন্তর্জাতিক মাতৃভাষা ইনস্টিটিউটের সর্বশেষ বৈশ্বিক তথ্য-উপাত্ত ও উইকিপিডিয়ার হালনাগাদ পরিসংখ্যান অনুযায়ী, ব্যবহারকারীর বা জনসংখ্যার দিক থেকে বাংলা এখন বিশ্বের সপ্তম প্রধান ভাষা (মাতৃভাষী হিসেবে পঞ্চম হলেও সামগ্রিক ব্যবহারকারী বিবেচনায় এটি সপ্তম)। 'ষষ্ঠ' তথ্যটি আগের পুরনো পরিসংখ্যানের। পরীক্ষার অফিশিয়াল উত্তরপত্র এখন 'সপ্তম' হিসেবেই গণ্য করে।</div>
+    </div>
+    <!-- 90 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯০. নিচের কোনটির সাহায্যে মানুষ সূক্ষ্মাতিসূক্ষ্মভাবে মনের ভাব প্রকাশ করতে পারে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ইঙ্গিতের সাহায্যে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) কণ্ঠধ্বনির সাহায্যে</div>
+            <div class="option">গ) চিত্রাঙ্কনের সাহায্যে</div>
+            <div class="option">ঘ) ইশারার সাহায্যে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> মানুষ কণ্ঠধ্বনির সাহায্যে বা ভাষার মাধ্যমে সবচেয়ে সূক্ষ্ম ও বিস্তারিতভাবে মনের ভাব প্রকাশ করতে সক্ষম, যা ইশারা বা চিত্রের মাধ্যমে সম্ভব নয়। সুতরাং সঠিক উত্তর কণ্ঠধ্বনির সাহায্যে।</div>
+    </div>
+    <!-- 91 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯১. ভাষাকে কিসের বাহন বলা হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) ভাবের</div>
+            <div class="option">খ) অন্তরের</div>
+            <div class="option">গ) ধ্বনির</div>
+            <div class="option">ঘ) কাজের</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভাষা হলো মানুষের মনের ভাব বা চিন্তাধারা অন্যের কাছে প্রকাশ করার একমাত্র প্রধান ও সার্থক মাধ্যম বা বাহন। সুতরাং সঠিক উত্তর ভাবের।</div>
+    </div>
+    <!-- 92 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯২. ভাষার কোন রীতি কেবলমাত্র লেখ্যরূপে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য রীতি</div>
+            <div class="option">খ) আঞ্চলিক রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) সাধু রীতি</div>
+            <div class="option">ঘ) চলিত রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ভাষারীতি মূলত নাটকের সংলাপ বা সাধারণ কথাবার্তায় অনুপযোগী এবং এটি ঐতিহ্যগতভাবে কেবল লেখার বা সাহিত্যের মাধ্যম হিসেবেই ব্যবহৃত হয়ে এসেছে। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 93 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৩. 'সাধুভাষা' পরিভাষাটি প্রথম ব্যবহার করেন-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) রাজা মনিমোহন রায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) রাজা রামমোহন রায়</div>
+            <div class="option">গ) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">ঘ) অক্ষয় কুমার দত্ত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ১৮০৩ সালে প্রকাশিত তাঁর বেদান্ত গ্রন্থে এবং পরবর্তীতে বিভিন্ন রচনায় রাজা রামমোহন রায় সর্বপ্রথম 'সাধুভাষা' পরিভাষাটি ব্যবহার করেন। সুতরাং সঠিক উত্তর রাজা রামমোহন রায়।</div>
+    </div>
+    <!-- 94 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৪. কোন লেখক চলিত ভাষাকে মান ভাষারূপে প্রতিষ্ঠা করার জন্য আন্দোলন করেছিলেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option">খ) রামেন্দ্রসুন্দর ত্রিবেদী</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) প্রমথ চৌধুরী</div>
+            <div class="option">ঘ) বুদ্ধদেব বসু</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিংশ শতাব্দীর শুরুতে প্রমথ চৌধুরী তাঁর 'সবুজপত্র' পত্রিকার মাধ্যমে চলিত ভাষাকে সাহিত্যের ও প্রমিত ব্যবহারের মান ভাষা হিসেবে প্রতিষ্ঠা করার জন্য আন্দোলন গড়ে তোলেন। সুতরাং সঠিক উত্তর প্রমথ চৌধুরী।</div>
+    </div>
+    <!-- 95 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৫. কোন ভাষারীতির পদবিন্যাস সুনিয়ন্ত্রিত ও সুনির্দিষ্ট?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত রীতি</div>
+            <div class="option">খ) কথ্য রীতি</div>
+            <div class="option">গ) লেখ্য রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সাধু রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা সাধুরীতির প্রধান ব্যাকরণগত বৈশিষ্ট্যই হলো এর পদবিন্যাস সম্পূর্ণ সুনিয়ন্ত্রিত, সুনির্দিষ্ট এবং এটি পরিবর্তনহীন। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 96 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৬. ভাষার কোন রীতি পরিবর্তনশীল?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধু রীতি</div>
+            <div class="option">খ) কথ্য রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) চলিত রীতি</div>
+            <div class="option">ঘ) লেখ্য রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত ভাষারীতি মানুষের মুখের ভাষার বিবর্তনের সাথে সাথে প্রতিনিয়ত পরিবর্তিত ও পরিমার্জিত হয়, যা একে পরিবর্তনশীল করে তোলে। সুতরাং সঠিক উত্তর চলিত রীতি।</div>
+    </div>
+    <!-- 97 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৭. চলিত ভাষারীতির বৈশিষ্ট্য কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) আভিজাত্যপূর্ণ</div>
+            <div class="option">খ) পদবিন্যাস সুনির্দিষ্ট</div>
+            <div class="option">গ) কাঠামো অপরিবর্তিত</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) কৃত্রিমতা বর্জিত</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> চলিত রীতি অত্যন্ত সহজ, সাবলীল এবং মানুষের মুখের ভাষার কাছাকাছি হওয়ায় এটি সাধু ভাষার মতো কৃত্রিম বা আড়ষ্ট নয়, অর্থাৎ এটি কৃত্রিমতা বর্জিত। সুতরাং সঠিক উত্তর কৃত্রিমতা বর্জিত।</div>
+    </div>
+    <!-- 98 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৮. নিচের কোনটি সাধুরীতির বৈশিষ্ট্য নয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) তৎসম শব্দ বহুল</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) তদ্ভব শব্দ বহুল</div>
+            <div class="option">গ) সংলাপের অনুপযোগী</div>
+            <div class="option">ঘ) শব্দবিন্যাস সুনির্দিষ্ট</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু রীতি মূলত তৎসম শব্দবহুল। তদ্ভব শব্দের আধিক্য বা বহুলতা চলিত রীতির বৈশিষ্ট্য, সাধু রীতির নয়। সুতরাং সঠিক উত্তর তদ্ভব শব্দ বহুল।</div>
+    </div>
+    <!-- 99 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">৯৯. চলিত রীতির শব্দ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) শুষ্ক</div>
+            <div class="option">খ) শুকনা</div>
+            <div class="option">গ) তুলা</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) তুলো</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> 'তুলা' শব্দের চলিত বা প্রমিত রূপ হলো 'তুলো'। 'শুষ্ক' তৎসম শব্দ এবং 'শুকনা' সাধু ঘেঁষা শব্দ। সুতরাং সঠিক উত্তর তুলো।</div>
+    </div>
+    <!-- 100 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০০. বাংলা ভাষার রীতি কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) দুটি</div>
+            <div class="option">খ) তিনটি</div>
+            <div class="option">গ) চারটি</div>
+            <div class="option">ঘ) পাঁচটি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রকাশভঙ্গি বা ব্যবহারের ওপর ভিত্তি করে বাংলা ভাষার লিখিত বা প্রকাশ রীতি প্রধানত দুটি— সাধু রীতি ও চলিত রীতি। সুতরাং সঠিক উত্তর দুটি।</div>
+    </div>
+    <!-- 101 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০১. আঞ্চলিক ভাষার অপর নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) উপভাষা</div>
+            <div class="option">গ) সাধু ভাষা</div>
+            <div class="option">ঘ) চলিত ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> কোনো নির্দিষ্ট অঞ্চলের মানুষের মুখের ভাষাকে ভাষাবিজ্ঞানের পরিভাষায় উপভাষা বা আঞ্চলিক ভাষা বলা হয়। সুতরাং সঠিক উত্তর উপভাষা।</div>
+    </div>
+    <!-- 102 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০২. বাঙ্গালি জাতির মাতৃভাষা কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) উর্দু</div>
+            <div class="option">খ) ইংরেজি</div>
+            <div class="option">গ) আরবি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) বাংলা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাঙালি জাতি জন্মগতভাবে যে ভাষায় কথা বলে মনের ভাব প্রকাশ করে এবং যা তাদের জাতিগত পরিচয় ধারণ করে, তা হলো বাংলা। সুতরাং সঠিক উত্তর বাংলা।</div>
+    </div>
+    <!-- 103 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৩. বাংলা ভাষার সাধু ও চলিত রূপের মধ্যে তুলনামূলক গবেষণা করেন কে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) উইলিয়াম কেরি</div>
+            <div class="option">খ) এডওয়ার্ড ডিমোক</div>
+            <div class="option">গ) শ্যামাচরণ গঙ্গোপাধ্যায়</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) প্রমথ চৌধুরী</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার সাধু ও চলিত রূপের মধ্যে তুলনামূলক গবেষণা করেন প্রমথ চৌধুরী। তিনি বাংলা গদ্যে চলিত রীতির প্রবর্তক এবং ১৯১৪ সালে প্রকাশিত 'সবুজপত্র' পত্রিকা সম্পাদনার মাধ্যমে বাংলা সাহিত্যে চলিত রীতির সার্থক ব্যবহার ও প্রতিষ্ঠা করেন। সুতরাং সঠিক উত্তর প্রমথ চৌধুরী।</div>
+    </div>
+    <!-- 104 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৪. 'গুলি' শব্দটি ভাষার কোন রীতিতে ব্যবহৃত হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য রীতি</div>
+            <div class="option">খ) আঞ্চলিক রীতি</div>
+            <div class="option">গ) আধুনিক রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) সাধু রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বহুবচনবাচক প্রত্যয় বা শব্দ 'গুলি' (যেমন: বইগুলি) প্রধানত সাধু ভাষারীতিতে পদের বহুবচন গঠনে ব্যবহৃত হয়, যা চলিত রীতিতে 'গুলো' হয়। সুতরাং সঠিক উত্তর সাধু রীতি।</div>
+    </div>
+    <!-- 105 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৫. মানুষের ভাষাকে 'সাধু ভাষা' হিসেবে প্রথম অভিহিত করেন?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বঙ্কিমচন্দ্র চট্টোপাধ্যায়</div>
+            <div class="option">খ) ঈশ্বরচন্দ্র বিদ্যাসাগর</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) রাজা রামমোহন রায়</div>
+            <div class="option">ঘ) প্যারীচাঁদ মিত্র</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> রাজা রামমোহন রায়ই প্রথম ব্যক্তি যিনি বাংলা গদ্যের মার্জিত বা শিষ্ট রূপটিকে বোঝাতে 'সাধু ভাষা' নামটির প্রবর্তন ও ব্যবহারের সূচনা করেন। সুতরাং সঠিক উত্তর রাজা রামমোহন রায়।</div>
+    </div>
+    <!-- 106 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৬. বাংলাদেশের উত্তর-পশ্চিমাঞ্চলে প্রচলিত উপভাষার নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) পশ্চিমী</div>
+            <div class="option">খ) পূর্বী</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) বরেন্দ্রী</div>
+            <div class="option">ঘ) রাঢ়ি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলাদেশের উত্তর-পশ্চিম অঞ্চল বা রাজশাহী, মালদহ, দিনাজপুর এলাকায় ঐতিহ্যগতভাবে বরেন্দ্রী উপভাষা বা আঞ্চলিক রূপ প্রচলিত। সুতরাং সঠিক উত্তর বরেন্দ্রী।</div>
+    </div>
+    <!-- 107 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৭. 'বঙ্গালি' উপভাষা অঞ্চল কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) নদীয়া</div>
+            <div class="option">খ) ত্রিপুরা</div>
+            <div class="option">গ) পুরুলিয়া</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) বরিশাল</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলাদেশের দক্ষিণাঞ্চল তথা বরিশাল, ঢাকা, ময়মনসিংহ ইত্যাদি অঞ্চল মূলত বঙ্গালি উপভাষার ভৌগোলিক সীমানার অন্তর্গত। সুতরাং সঠিক উত্তর বরিশাল।</div>
+    </div>
+    <!-- 108 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৮. চলিত ভাষার সৃষ্টি হয়েছে-</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) ১৫৫৪ সালে</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) ১৯১৪ সালে</div>
+            <div class="option">গ) ১৮১৪ সালে</div>
+            <div class="option">ঘ) ১৯৫৪ সালে</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ১৯১৪ সালে প্রমথ চৌধুরী সম্পাদিত 'সবুজপত্র' পত্রিকা প্রকাশের মাধ্যমে বাংলা সাহিত্যে ও সমাজে আনুষ্ঠানিকভাবে চলিত ভাষারীতির অগ্রযাত্রা ও সৃষ্টি সুপ্রতিষ্ঠিত হয়। সুতরাং সঠিক উত্তর ১৯১৪ সালে।</div>
+    </div>
+    <!-- 109 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১০৯. বিভিন্ন অঞ্চলের মুখের ভাষাকে কী বলে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) মিশ্র ভাষা</div>
+            <div class="option">খ) সাধু ভাষা</div>
+            <div class="option">গ) চলিত ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) উপভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> আঞ্চলিক বৈচিত্র্যের কারণে মানুষের মুখে মুখে গড়ে ওঠা স্থানীয় রূপকে ভাষাতত্ত্বের পরিভাষায় উপভাষা বলা হয়। সুতরাং সঠিক উত্তর উপভাষা।</div>
+    </div>
+    <!-- 110 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১০. বাঙালি জনগোষ্ঠীর সর্বজনীন কথ্য ভাষা রীতির নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) কথ্য ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) আদর্শ কথ্য রীতি</div>
+            <div class="option">গ) আদর্শ রীতি</div>
+            <div class="option">ঘ) আদর্শ ভাষা রীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সমগ্র বাঙালি জনগোষ্ঠীর মার্জিত ও সর্বজনগ্রাহ্য মুখের বা বাচনভঙ্গির রূপকে আদর্শ কথ্য রীতি বা প্রমিত কথ্য ভাষা বলা হয়। সুতরাং সঠিক উত্তর আদর্শ কথ্য রীতি।</div>
+    </div>
+    <!-- 111 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১১. ভাষার কোন রীতি তৎসম শব্দবহুল?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) সাধুরীতি</div>
+            <div class="option">খ) চলিতরীতি</div>
+            <div class="option">গ) কথ্যরীতি</div>
+            <div class="option">ঘ) লেখ্যরীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা সাধুরীতি মূলত সংস্কৃত বা তৎসম শব্দকে ভিত্তি করে গড়ে উঠেছে, যার ফলে এই রীতিতে তৎসম শব্দের আধিক্য থাকে। সুতরাং সঠিক উত্তর সাধুরীতি।</div>
+    </div>
+    <!-- 112 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১২. বাংলা ভাষার সর্বজন গ্রাহ্য লিখিত রূপ কোনটি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) চলিত রীতি</div>
+            <div class="option">খ) কাব্য রীতি</div>
+            <div class="option correct"><span class="red-tick">✔</span> গ) প্রমিত রীতি</div>
+            <div class="option">ঘ) সাধুরীতি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা ভাষার সর্বজনগ্রাহ্য লিখিত রূপ হলো প্রমিত রীতি। এটি মূলত মান্য চলিত ভাষারই একটি পরিমার্জিত ও সুশৃঙ্খল রূপ, যা ব্যাকরণের নিয়ম মেনে চলে এবং বর্তমান যুগে সব ধরনের প্রাতিষ্ঠানিক, সাহিত্যিক ও সর্বজনীন কাজে ব্যবহৃত হয়। অপশনে যদি 'প্রমিত রীতি' এবং 'চলিত রীতি' উভয়ই থাকে, তবে 'প্রমিত রীতি' সবচেয়ে নিখুঁত ও আধুনিকতম সঠিক উত্তর।</div>
+    </div>
+    <!-- 113 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১৩. বাংলাদেশের দক্ষিণ অঞ্চলের আঞ্চলিক কথ্য রীতি/ উপভাষার নাম কী?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option correct"><span class="red-tick">✔</span> ক) বাঙালি</div>
+            <div class="option">খ) পূর্বি</div>
+            <div class="option">গ) বরেন্দ্র</div>
+            <div class="option">ঘ) কামরূপি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলাদেশের দক্ষিণাঞ্চল তথা বরিশাল ও খুলনা বিভাগের কিছু অংশ এবং বৃহত্তর ঢাকা অঞ্চল মূলত 'বঙ্গালি' উপভাষার মূল কেন্দ্র বা অঞ্চলের অন্তর্ভুক্ত। সুতরাং সঠিক উত্তর বাঙালি।</div>
+    </div>
+    <!-- 114 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১৪. সাধু ও চলিত ভাষার পার্থক্য কোন পদে বেশি দেখা যায়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) বিশেষ্য ও ক্রিয়া</div>
+            <div class="option">খ) বিশেষণ ও ক্রিয়া</div>
+            <div class="option">গ) বিশেষ্য ও বিশেষণ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ক্রিয়া ও সর্বনাম</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> সাধু ও চলিত ভাষারীতির মধ্যকার কাঠামোগত রূপান্তর ও প্রধান পার্থক্য স্পষ্টভাবে ফুটে ওঠে বাক্যের ক্রিয়াপদ এবং সর্বনাম পদের রূপের পরিবর্তনের মাধ্যমে। সুতরাং সঠিক উত্তর ক্রিয়া ও সর্বনাম।</div>
+    </div>
+    <!-- 115 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১৫. বাংলা লেখ্য ভাষার রীতি কয়টি?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) একটি</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) দুইটি</div>
+            <div class="option">গ) তিনটি</div>
+            <div class="option">ঘ) চারটি</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বাংলা লেখার বা লেখ্য রূপের প্রধান ও ঐতিহ্যগত ব্যাকরণসম্মত রীতি হলো দুটি— সাধু রীতি এবং চলিত রীতি। সুতরাং সঠিক উত্তর দুইটি।</div>
+    </div>
+    <!-- 116 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১৬. 'সবুজপত্র' পত্রিকা বাংলা সাহিত্যে কোন ভাষারীতির প্রবর্তনে অগ্রণী ভূমিকা রেখেছে?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সাধুভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) চলিত ভাষা</div>
+            <div class="option">গ) উপভাষা</div>
+            <div class="option">ঘ) আঞ্চলিক ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> প্রমথ চৌধুরীর সম্পাদনায় প্রকাশিত 'সবুজপত্র' পত্রিকা বাংলা সাহিত্যে আড়ষ্ট সাধু ভাষা দূর করে আধুনিক চলিত ভাষারীতি প্রবর্তনে ঐতিহাসিক ভূমিকা পালন করে। সুতরাং সঠিক উত্তর চলিত ভাষা।</div>
+    </div>
+    <!-- 117 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১৭. ভাষার আঞ্চলিক বৈচিত্র্যকে কী বলা হয়?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) প্রতি ভাষা</div>
+            <div class="option correct"><span class="red-tick">✔</span> খ) উপভাষা</div>
+            <div class="option">গ) উপজাতীয় ভাষা</div>
+            <div class="option">ঘ) আঞ্চলিক ভাষা</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> ভৌগোলিক কারণে বা স্থানভেদে একই মূল ভাষার যে বৈচিত্র্যপূর্ণ আঞ্চলিক রূপের জন্ম হয়, তাকে ভাষাবিজ্ঞানের পরিভাষায় উপভাষা বলে। সুতরাং সঠিক উত্তর উপভাষা।</div>
+    </div>
+    <!-- 118 -->
+    <div class="mcq-card">
+        <div class="q-header">
+            <p class="q-title">১১৮. “ভাষা চিন্তার শুধু বাহনই নয়, চিন্তার প্রসূতিও।” মন্তব্যটি কোন ভাষা-চিন্তকের?</p>
+        </div>
+        <div class="options-grid">
+            <div class="option">ক) সুনীতিকুমার চট্টোপাধ্যায়</div>
+            <div class="option">খ) মুহম্মদ এনামুল হক</div>
+            <div class="option">গ) মুহম্মদ শহীদুল্লাহ</div>
+            <div class="option correct"><span class="red-tick">✔</span> ঘ) ড. সুকুমার সেন</div>
+        </div>
+        <div class="explanation"><strong>ব্যাখ্যা:</strong> বিখ্যাত ভাষাতাত্ত্বিক ও গবেষক ড. সুকুমার সেন বাংলা ভাষার বিবর্তন ও চিন্তন প্রক্রিয়া বিশ্লেষণ করতে গিয়ে এই বিখ্যাত উক্তিটি করেছিলেন। সুতরাং সঠিক উত্তর ড. সুকুমার সেন।</div>
+    </div>
+
+</div>
+
+<!-- যাচাইমূলক পরীক্ষা ভিউ -->
+<div class="mcq-container hidden" id="examView">
+    <div class="exam-info-banner">
+        <div class="exam-meta">
+            <strong>যাচাইমূলক পরীক্ষা</strong> | প্রশ্ন সংখ্যা: <span id="examTotalQText">২১</span>টি | পূর্ণমান: <span id="examFullMarkText">২১</span><br>
+            বরাদ্দকৃত সময়: <strong id="examAllocatedMinText">৭ মিনিট</strong> | প্রতিটি ভুল উত্তরের জন্য <strong>০.৫০</strong> নম্বর কাটা যাবে।
+        </div>
+        <div class="timer-box" id="examTimerBox">
+            ⏱️ সময় বাকি: <span id="timerDisplay">০৭:০০</span>
+        </div>
+    </div>
+
+    <!-- ফলাফল সামারি (সাবমিটের পর দেখাবে) -->
+    <div class="result-summary-card hidden" id="resultSummary"></div>
+
+    <!-- পরীক্ষার প্রশ্নসমূহ -->
+    <div id="examQuestionsList"></div>
+
+    <!-- নিচে সাবমিট ও পুনরায় পরীক্ষা বাটন -->
+    <div class="exam-footer-actions">
+        <button type="button" class="submit-exam-btn" id="submitExamBtn" onclick="submitExam(false)">✅ পরীক্ষা সাবমিট করুন</button>
+        <button type="button" class="retake-exam-btn hidden" id="retakeExamBtn" onclick="startExamView()">🔄 পুনরায় পরীক্ষা দিন</button>
+    </div>
+</div>
+
+<script>
+    const toBnDigits = (val) => String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+    const formatNumberBn = (num) => {
+        const fixed = Number.isInteger(num) ? num.toString() : num.toFixed(2);
+        return toBnDigits(fixed);
+    };
+
+    const allHomeCards = Array.from(document.querySelectorAll('#homeView .mcq-card'));
+    const totalChapterQuestions = allHomeCards.length;
+
+    // যাচাইমূলক পরীক্ষার প্রশ্ন নম্বর (আপনার তালিকা দিলে আপডেট করা হবে)
+    const examQuestionNumbers = [7, 10, 16, 21, 26, 29, 45, 50, 51, 52, 55, 56, 57, 59, 69, 77, 79, 82, 83, 84, 91, 92, 93, 103, 104, 105, 106, 107, 110, 112, 113, 115, 118];
+
+    // হোম ভিউ থেকে নির্ধারিত প্রশ্ন, অপশন, সঠিক উত্তর ও ব্যাখ্যা সংগ্রহ
+    const examQuestionsData = examQuestionNumbers
+        .filter(qNum => qNum >= 1 && qNum <= allHomeCards.length)
+        .map(qNum => {
+            const card = allHomeCards[qNum - 1];
+            const rawTitle = card.querySelector('.q-title').textContent.trim();
+            const titleWithoutNum = rawTitle.replace(/^[০-৯0-9]+\.\s*/, '');
+            const optionEls = Array.from(card.querySelectorAll('.option'));
+
+            let correctIndex = 0;
+            const options = optionEls.map((el, idx) => {
+                if (el.classList.contains('correct')) {
+                    correctIndex = idx;
+                }
+                const clone = el.cloneNode(true);
+                const tick = clone.querySelector('.red-tick');
+                if (tick) tick.remove();
+                return clone.textContent.trim();
+            });
+
+            const explanationEl = card.querySelector('.explanation');
+            const explanationHTML = explanationEl ? explanationEl.innerHTML : '';
+
+            return {
+                originalNum: qNum,
+                title: titleWithoutNum,
+                options,
+                correctIndex,
+                explanationHTML
+            };
+        });
+
+    // প্রতি ৬টি প্রশ্নে ২ মিনিট (পূর্ণ সংখ্যায় রূপান্তরিত)
+    const totalExamQuestions = examQuestionsData.length;
+    const allocatedMinutes = Math.max(1, Math.round((totalExamQuestions / 6) * 2));
+
+    let userAnswers = {};
+    let isSubmitted = false;
+    let isExamActive = false;
+    let timerInterval = null;
+    let remainingSeconds = allocatedMinutes * 60;
+
+    const topBar = document.getElementById('topBar');
+    const homeView = document.getElementById('homeView');
+    const examView = document.getElementById('examView');
+    const homeNavBtn = document.getElementById('homeNavBtn');
+    const compactCountBtn = document.getElementById('compactCountBtn');
+    const examNavBtn = document.getElementById('examNavBtn');
+    const examShowingBadge = document.getElementById('examShowingBadge');
+    const headerTimerPill = document.getElementById('headerTimerPill');
+    const floatingExamHud = document.getElementById('floatingExamHud');
+    const hudQuestionCount = document.getElementById('hudQuestionCount');
+    const hudTimerText = document.getElementById('hudTimerText');
+
+    compactCountBtn.textContent = toBnDigits(totalChapterQuestions);
+    hudQuestionCount.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+    examShowingBadge.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+
+    function notifyParentHeight() {
+        try {
+            if (window.parent && window.parent !== window) {
+                const h = Math.max(
+                    document.documentElement ? document.documentElement.scrollHeight : 0,
+                    document.body ? document.body.scrollHeight : 0
+                );
+                window.parent.postMessage({ type: 'resize-frame', height: h }, '*');
+            }
+        } catch (e) {}
+    }
+
+    function scrollToTopSmooth() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        topBar.classList.remove('hide-top');
+        setTimeout(notifyParentHeight, 120);
+    }
+
+    function showHomeView() {
+        clearInterval(timerInterval);
+        isExamActive = false;
+        examView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        homeNavBtn.classList.add('active-btn');
+        examNavBtn.classList.remove('active-btn');
+        floatingExamHud.classList.add('hidden');
+        examShowingBadge.classList.add('hidden');
+        headerTimerPill.classList.add('hidden');
+        scrollToTopSmooth();
+    }
+
+    function startExamView() {
+        clearInterval(timerInterval);
+        userAnswers = {};
+        isSubmitted = false;
+        isExamActive = true;
+        remainingSeconds = allocatedMinutes * 60;
+
+        homeView.classList.add('hidden');
+        examView.classList.remove('hidden');
+        examNavBtn.classList.add('active-btn');
+        homeNavBtn.classList.remove('active-btn');
+
+        floatingExamHud.classList.remove('hidden');
+        examShowingBadge.classList.remove('hidden');
+        headerTimerPill.classList.remove('hidden');
+        examShowingBadge.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+        hudQuestionCount.textContent = `প্রশ্ন: ${toBnDigits(totalExamQuestions)}`;
+
+        document.getElementById('examTotalQText').textContent = toBnDigits(totalExamQuestions);
+        document.getElementById('examFullMarkText').textContent = toBnDigits(totalExamQuestions);
+        document.getElementById('examAllocatedMinText').textContent = `${toBnDigits(allocatedMinutes)} মিনিট`;
+
+        const resultSummary = document.getElementById('resultSummary');
+        resultSummary.classList.add('hidden');
+        resultSummary.innerHTML = '';
+
+        document.getElementById('submitExamBtn').classList.remove('hidden');
+        document.getElementById('retakeExamBtn').classList.add('hidden');
+
+        renderExamQuestions();
+        updateTimerDisplay();
+
+        timerInterval = setInterval(() => {
+            remainingSeconds--;
+            updateTimerDisplay();
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                submitExam(true);
+            }
+        }, 1000);
+
+        scrollToTopSmooth();
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+        const secs = Math.max(0, remainingSeconds) % 60;
+        const formatted = `${toBnDigits(String(mins).padStart(2, '0'))}:${toBnDigits(String(secs).padStart(2, '0'))}`;
+        document.getElementById('timerDisplay').textContent = formatted;
+        headerTimerPill.textContent = `⏱️ ${formatted}`;
+        hudTimerText.textContent = `⏱️ ${formatted}`;
+    }
+
+    function renderExamQuestions() {
+        const container = document.getElementById('examQuestionsList');
+        container.innerHTML = '';
+
+        examQuestionsData.forEach((q, idx) => {
+            const serial = toBnDigits(idx + 1);
+            const card = document.createElement('div');
+            card.className = 'mcq-card';
+            card.id = `exam-card-${idx}`;
+
+            const optionsHTML = q.options.map((optText, optIdx) => `
+                <div class="option clickable" id="exam-opt-${idx}-${optIdx}" onclick="selectOption(${idx}, ${optIdx})">
+                    <span class="radio-circle"></span>
+                    <span>${optText}</span>
+                </div>
+            `).join('');
+
+            const expPart = q.explanationHTML
+                ? `<div class="explanation hidden" id="exam-exp-${idx}">${q.explanationHTML}</div>`
+                : '';
+
+            card.innerHTML = `
+                <div class="q-header">
+                    <p class="q-title">${serial}. ${q.title}</p>
+                    <span class="status-badge hidden" id="exam-status-${idx}"></span>
+                </div>
+                <div class="options-grid">
+                    ${optionsHTML}
+                </div>
+                ${expPart}
+            `;
+
+            container.appendChild(card);
+        });
+        setTimeout(notifyParentHeight, 80);
+    }
+
+    function selectOption(qIdx, optIdx) {
+        if (isSubmitted) return;
+        userAnswers[qIdx] = optIdx;
+
+        for (let i = 0; i < 4; i++) {
+            const el = document.getElementById(`exam-opt-${qIdx}-${i}`);
+            if (el) {
+                if (i === optIdx) {
+                    el.classList.add('selected');
+                } else {
+                    el.classList.remove('selected');
+                }
+            }
+        }
+    }
+
+    function submitExam(isAutoTimeUp = false) {
+        if (isSubmitted) return;
+        isSubmitted = true;
+        isExamActive = false;
+        floatingExamHud.classList.add('hidden');
+        headerTimerPill.classList.add('hidden');
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let wrongCount = 0;
+        let skippedCount = 0;
+
+        examQuestionsData.forEach((q, idx) => {
+            const chosen = userAnswers[idx];
+            const statusBadge = document.getElementById(`exam-status-${idx}`);
+            const expBox = document.getElementById(`exam-exp-${idx}`);
+
+            statusBadge.classList.remove('hidden');
+            if (expBox) expBox.classList.remove('hidden');
+
+            for (let i = 0; i < 4; i++) {
+                const optEl = document.getElementById(`exam-opt-${idx}-${i}`);
+                optEl.classList.remove('clickable', 'selected');
+                const optText = q.options[i];
+
+                if (i === q.correctIndex) {
+                    optEl.classList.add('correct');
+                    optEl.innerHTML = `<span class="red-tick">✔</span> <span>${optText}</span>`;
+                } else if (chosen !== undefined && i === chosen && chosen !== q.correctIndex) {
+                    optEl.classList.add('wrong');
+                    optEl.innerHTML = `<span class="wrong-cross">✖</span> <span>${optText}</span>`;
+                } else {
+                    optEl.innerHTML = `<span>${optText}</span>`;
+                }
+            }
+
+            if (chosen === undefined) {
+                skippedCount++;
+                statusBadge.textContent = 'উত্তর দেওয়া হয়নি';
+                statusBadge.classList.add('status-skipped');
+            } else if (chosen === q.correctIndex) {
+                correctCount++;
+                statusBadge.textContent = 'সঠিক (+১)';
+                statusBadge.classList.add('status-correct');
+            } else {
+                wrongCount++;
+                statusBadge.textContent = 'ভুল (-০.৫০)';
+                statusBadge.classList.add('status-wrong');
+            }
+        });
+
+        const negativeMarks = wrongCount * 0.50;
+        const obtainedMarks = correctCount - negativeMarks;
+        const attemptedCount = correctCount + wrongCount;
+        const accuracyPct = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+        const correctPct = totalExamQuestions > 0 ? (correctCount / totalExamQuestions) * 100 : 0;
+        const wrongPct = totalExamQuestions > 0 ? (wrongCount / totalExamQuestions) * 100 : 0;
+        const skipPct = totalExamQuestions > 0 ? (skippedCount / totalExamQuestions) * 100 : 0;
+
+        const resultSummary = document.getElementById('resultSummary');
+        resultSummary.classList.remove('hidden');
+        resultSummary.innerHTML = `
+            <div class="result-top-row">
+                <h2>${isAutoTimeUp ? '⏰ সময় শেষ! যাচাইমূলক পরীক্ষার ফলাফল ও পূর্ণাঙ্গ সমাধান' : '📊 যাচাইমূলক পরীক্ষার ফলাফল ও পূর্ণাঙ্গ সমাধান'}</h2>
+                <span class="result-accuracy-pill">নির্ভুলতা: ${toBnDigits(accuracyPct)}%</span>
+            </div>
+            <div class="result-grid">
+                <div class="res-stat score-box">
+                    <span class="label">প্রাপ্ত নম্বর</span>
+                    <span class="val">${formatNumberBn(obtainedMarks)}/${toBnDigits(totalExamQuestions)}</span>
+                </div>
+                <div class="res-stat ok-box">
+                    <span class="label">সঠিক</span>
+                    <span class="val">${toBnDigits(correctCount)} (+${toBnDigits(correctCount)})</span>
+                </div>
+                <div class="res-stat neg-box">
+                    <span class="label">ভুল ও কাটা</span>
+                    <span class="val">${toBnDigits(wrongCount)} (-${formatNumberBn(negativeMarks)})</span>
+                </div>
+                <div class="res-stat skip-box">
+                    <span class="label">বাদ</span>
+                    <span class="val">${toBnDigits(skippedCount)}</span>
+                </div>
+            </div>
+            <div class="result-progress-track" title="সঠিক, ভুল ও বাদ পড়া প্রশ্নের অনুপাত">
+                <div class="prog-correct" style="width: ${correctPct}%;"></div>
+                <div class="prog-wrong" style="width: ${wrongPct}%;"></div>
+                <div class="prog-skip" style="width: ${skipPct}%;"></div>
+            </div>
+        `;
+
+        document.getElementById('submitExamBtn').classList.add('hidden');
+        document.getElementById('retakeExamBtn').classList.remove('hidden');
+
+        scrollToTopSmooth();
+    }
+
+    // স্ক্রল করলে উপরের হেডার লুকানো ও উপরে উঠলে দেখানো
+    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+
+    function handleScroll() {
+        const currentScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+
+        if (currentScrollY <= 50) {
+            topBar.classList.remove('hide-top');
+            lastScrollY = currentScrollY;
+            return;
+        }
+
+        const diff = currentScrollY - lastScrollY;
+        if (diff > 6) {
+            topBar.classList.add('hide-top');
+            lastScrollY = currentScrollY;
+        } else if (diff < -6) {
+            topBar.classList.remove('hide-top');
+            lastScrollY = currentScrollY;
+        }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('load', notifyParentHeight);
+</script>
+
+</body>
+</html>
